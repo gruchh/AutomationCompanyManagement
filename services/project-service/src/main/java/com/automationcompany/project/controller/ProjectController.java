@@ -34,4 +34,10 @@ public class ProjectController {
     public Flux<EmployeeReadDto> getAllEmployees() {
         return employeeWebClient.getAllEmployees();
     }
+
+    @PostMapping("/cards/search")
+    public ResponseEntity<List<ProjectCardDto>> searchProjectCards(@RequestBody ProjectFilterDto filterDto) {
+        List<ProjectCardDto> cards = projectService.filterProjects(filterDto);
+        return ResponseEntity.ok(cards);
+    }
 }

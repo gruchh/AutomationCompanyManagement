@@ -1,15 +1,15 @@
 import { Component, OnInit, OnDestroy, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { MessageDto, MessageDtoCategoryEnum, MessageDtoPriorityEnum, MessageDtoTypeEnum } from '../employees/service/generated/employee';
+import { MessageDto, MessageDtoCategoryEnum, MessageDtoTypeEnum } from '../employees/service/generated/employee';
 import { MessageService } from './service/message.service';
 
 @Component({
   selector: 'app-messages',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './messages.html',
 })
 export class Messages implements OnInit, OnDestroy {
@@ -18,6 +18,13 @@ export class Messages implements OnInit, OnDestroy {
   notifications = signal<MessageDto[]>([]);
   filter = signal<'all' | 'unread' | 'system' | 'users'>('all');
   searchQuery = signal<string>('');
+
+  isComposeModalOpen = signal<boolean>(false);
+  composeForm!: FormGroup;
+  private fb = inject(FormBuilder);
+  
+  categories = Object.values(MessageDtoCategoryEnum);
+  priorities = ['LOW', 'NORMAL', 'HIGH'];
 
   messageService = inject(MessageService);
 
@@ -44,6 +51,7 @@ export class Messages implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.initForm();
     this.loadMessages();
     this.subscribeToNewMessages();
     this.requestNotificationPermission();
@@ -53,6 +61,47 @@ export class Messages implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     this.messageService.disconnect();
+  }
+
+  private initForm(): void {
+    this.composeForm = this.fb.group({
+      recipientEmail: ['', [Validators.required, Validators.email]],
+      subject: ['', [Validators.required, Validators.maxLength(100)]],
+      content: ['', [Validators.required, Validators.maxLength(1000)]],
+      category: [MessageDtoCategoryEnum.GENERAL, Validators.required],
+      priority: ['NORMAL', Validators.required]
+    });
+  }
+
+  openComposeModal(): void {
+    this.composeForm.reset({
+      category: MessageDtoCategoryEnum.GENERAL,
+      priority: 'NORMAL'
+    });
+    this.isComposeModalOpen.set(true);
+  }
+
+  closeComposeModal(): void {
+    this.isComposeModalOpen.set(false);
+  }
+
+  sendMessage(): void {
+    if (this.composeForm.invalid) {
+      this.composeForm.markAllAsTouched();
+      return;
+    }
+
+    this.messageService.sendMessage(this.composeForm.value)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.closeComposeModal();
+          console.log('Message sent successfully!');
+        },
+        error: (err) => {
+          console.error('Failed to send message', err);
+        }
+      });
   }
 
   loadMessages(): void {
@@ -74,7 +123,6 @@ export class Messages implements OnInit, OnDestroy {
 
   markAsRead(id?: number): void {
     if (!id) return;
-
     this.messageService.markAsRead(id)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
@@ -96,7 +144,6 @@ export class Messages implements OnInit, OnDestroy {
 
   deleteNotification(id?: number): void {
     if (!id) return;
-
     this.messageService.deleteMessage(id)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
@@ -108,7 +155,6 @@ export class Messages implements OnInit, OnDestroy {
 
   getCategoryColor(category?: MessageDtoCategoryEnum): string {
     if (!category) return 'bg-gray-500';
-
     const colors: Record<MessageDtoCategoryEnum, string> = {
       [MessageDtoCategoryEnum.CAMPAIGN]: 'bg-blue-500',
       [MessageDtoCategoryEnum.ANALYTICS]: 'bg-green-500',
@@ -124,7 +170,6 @@ export class Messages implements OnInit, OnDestroy {
 
   getCategoryIcon(category?: MessageDtoCategoryEnum): string {
     if (!category) return '💬';
-
     const icons: Record<MessageDtoCategoryEnum, string> = {
       [MessageDtoCategoryEnum.CAMPAIGN]: '📧',
       [MessageDtoCategoryEnum.ANALYTICS]: '📈',
@@ -153,7 +198,6 @@ export class Messages implements OnInit, OnDestroy {
 
   formatTime(dateString?: string): string {
     if (!dateString) return 'Unknown time';
-
     const date = new Date(dateString);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();

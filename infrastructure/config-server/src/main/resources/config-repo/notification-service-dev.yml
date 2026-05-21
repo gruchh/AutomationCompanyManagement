@@ -7,10 +7,10 @@ spring:
 
   data:
     mongodb:
-      uri: mongodb://localhost:27017/notifications_db
+      uri: mongodb://host.docker.internal:27017/notifications_db
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: host.docker.internal:9092
     consumer:
       group-id: notification-service-group
       auto-offset-reset: earliest
@@ -26,8 +26,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8180/realms/automation-company-management-system
-          jwk-set-uri: http://localhost:8180/realms/automation-company-management-system/protocol/openid-connect/certs
+          issuer-uri: http://host.docker.internal:8180/realms/automation-company-management-system
+          jwk-set-uri: http://host.docker.internal:8180/realms/automation-company-management-system/protocol/openid-connect/certs
 
 notification:
   websocket:
@@ -37,11 +37,12 @@ notification:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://host.docker.internal:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
   instance:
-    prefer-ip-address: true
-    ip-address: 127.0.0.1
-    hostname: localhost
+    prefer-ip-address: false
+    hostname: notification-service
     instance-id: ${spring.application.name}:${server.port}
 
 management:
@@ -52,19 +53,3 @@ management:
   endpoint:
     health:
       show-details: always
-    metrics:
-      enabled: true
-  metrics:
-    export:
-      prometheus:
-        enabled: true
-
-springdoc:
-  api-docs:
-    enabled: true
-    path: /v3/api-docs
-  swagger-ui:
-    enabled: true
-    path: /swagger-ui.html
-    operationsSorter: method
-    tagsSorter: alpha

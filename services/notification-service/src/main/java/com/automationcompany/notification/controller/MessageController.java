@@ -1,7 +1,6 @@
 package com.automationcompany.notification.controller;
 
 import com.automationcompany.notification.model.UserMessage;
-import com.automationcompany.notification.model.dto.SendMessageRequest;
 import com.automationcompany.notification.service.MessageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,17 +39,5 @@ public class MessageController {
     public ResponseEntity<Void> markAsRead(@PathVariable String messageId) {
         messageService.markAsRead(messageId);
         return ResponseEntity.noContent().build();
-    }
-
-    @PostMapping
-    @Operation(summary = "Send a new message to user")
-    public ResponseEntity<Void> sendMessage(
-            @RequestBody SendMessageRequest request,
-            @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
-
-        Long senderId = jwt.getClaim("userId");
-        messageService.publishMessageToKafka(request, senderId);
-
-        return ResponseEntity.accepted().build();
     }
 }

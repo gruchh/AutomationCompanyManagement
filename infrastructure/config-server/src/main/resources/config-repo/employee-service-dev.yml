@@ -37,8 +37,8 @@ eureka:
     register-with-eureka: true
     fetch-registry: true
   instance:
-    prefer-ip-address: false
-    hostname: employee-service
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
     instance-id: ${spring.application.name}:${server.port}
 
 management:

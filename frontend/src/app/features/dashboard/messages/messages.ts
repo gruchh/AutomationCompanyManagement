@@ -1,10 +1,17 @@
 import { Component, OnInit, OnDestroy, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { UserMessage } from '../notifications/service/generated/model/userMessage';
 import { MessageService } from './service/message.service';
+import { EmployeeManagementApi, EmployeeSimpleDto } from '../employees/service/generated';
 
 @Component({
   selector: 'app-messages',
@@ -16,25 +23,25 @@ export class Messages implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   notifications = signal<UserMessage[]>([]);
+  employees = signal<EmployeeSimpleDto[]>([]);
   filter = signal<'all' | 'unread' | 'system' | 'users'>('all');
   searchQuery = signal<string>('');
 
   isComposeModalOpen = signal<boolean>(false);
   composeForm!: FormGroup;
+
   private fb = inject(FormBuilder);
+  private employeeApi = inject(EmployeeManagementApi);
+  messageService = inject(MessageService);
 
   categories = Object.values(UserMessage.CategoryEnum);
   priorities = ['LOW', 'MEDIUM', 'HIGH'];
 
-  messageService = inject(MessageService);
-
-  unreadCount = computed(() =>
-    this.notifications().filter(n => !n.read).length
-  );
+  unreadCount = computed(() => this.notifications().filter((n) => !n.read).length);
 
   filteredNotifications = computed(() => {
     const query = this.searchQuery().toLowerCase();
-    return this.notifications().filter(n => {
+    return this.notifications().filter((n) => {
       const matchesFilter =
         this.filter() === 'all' ||
         (this.filter() === 'unread' && !n.read) ||
@@ -53,30 +60,29 @@ export class Messages implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initForm();
     this.loadMessages();
-    this.subscribeToNewMessages();
+    this.loadEmployees();
     this.requestNotificationPermission();
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    this.messageService.disconnect();
   }
 
   private initForm(): void {
     this.composeForm = this.fb.group({
-      recipientEmail: ['', [Validators.required, Validators.email]],
+      recipientId: [null, Validators.required],
       subject: ['', [Validators.required, Validators.maxLength(100)]],
       content: ['', [Validators.required, Validators.maxLength(1000)]],
       category: [UserMessage.CategoryEnum.General, Validators.required],
-      priority: ['MEDIUM', Validators.required]
+      priority: ['MEDIUM', Validators.required],
     });
   }
 
   openComposeModal(): void {
     this.composeForm.reset({
       category: UserMessage.CategoryEnum.General,
-      priority: 'MEDIUM'
+      priority: 'MEDIUM',
     });
     this.isComposeModalOpen.set(true);
   }
@@ -91,7 +97,10 @@ export class Messages implements OnInit, OnDestroy {
       return;
     }
 
-    this.messageService.sendMessage(this.composeForm.value)
+    const { recipientId, ...dto } = this.composeForm.value;
+
+    this.messageService
+      .sendMessage(recipientId, dto)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
@@ -100,56 +109,56 @@ export class Messages implements OnInit, OnDestroy {
         },
         error: (err) => {
           console.error('Failed to send message', err);
-        }
+        },
       });
   }
 
   loadMessages(): void {
-    this.messageService.getMessages()
+    this.messageService
+      .getMessages()
       .pipe(takeUntil(this.destroy$))
-      .subscribe(messages => {
+      .subscribe((messages) => {
         this.notifications.set(messages);
       });
   }
 
-  subscribeToNewMessages(): void {
-    this.messageService.getMessageStream()
+  loadEmployees(): void {
+    this.employeeApi
+      .getAll()
       .pipe(takeUntil(this.destroy$))
-      .subscribe(newMessage => {
-        this.notifications.update(messages => [newMessage, ...messages]);
-        this.showNotificationToast(newMessage);
+      .subscribe((emps) => {
+        this.employees.set(emps);
       });
   }
 
   markAsRead(id?: string): void {
     if (!id) return;
-    this.messageService.markAsRead(id)
+    this.messageService
+      .markAsRead(id)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        this.notifications.update(messages =>
-          messages.map(m => m.id === id ? { ...m, read: true } : m)
+        this.notifications.update((messages) =>
+          messages.map((m) => (m.id === id ? { ...m, read: true } : m)),
         );
       });
   }
 
   markAllAsRead(): void {
-    this.messageService.markAllAsRead()
+    this.messageService
+      .markAllAsRead()
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        this.notifications.update(messages =>
-          messages.map(m => ({ ...m, read: true }))
-        );
+        this.notifications.update((messages) => messages.map((m) => ({ ...m, read: true })));
       });
   }
 
   deleteNotification(id?: string): void {
     if (!id) return;
-    this.messageService.deleteMessage(id)
+    this.messageService
+      .deleteMessage(id)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        this.notifications.update(messages =>
-          messages.filter(m => m.id !== id)
-        );
+        this.notifications.update((messages) => messages.filter((m) => m.id !== id));
       });
   }
 
@@ -185,7 +194,12 @@ export class Messages implements OnInit, OnDestroy {
 
   getInitials(name?: string): string {
     if (!name) return 'SY';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
   }
 
   setFilter(filter: 'all' | 'unread' | 'system' | 'users'): void {
@@ -215,7 +229,7 @@ export class Messages implements OnInit, OnDestroy {
       day: 'numeric',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   }
 
@@ -223,7 +237,7 @@ export class Messages implements OnInit, OnDestroy {
     if ('Notification' in window && Notification.permission === 'granted') {
       new Notification(message.subject || 'New message', {
         body: message.content || '',
-        icon: '/assets/icons/notification.png'
+        icon: '/assets/icons/notification.png',
       });
     }
   }
@@ -237,8 +251,12 @@ export class Messages implements OnInit, OnDestroy {
   getFilterCount(filter: 'all' | 'unread' | 'system' | 'users'): number {
     if (filter === 'all') return this.notifications().length;
     if (filter === 'unread') return this.unreadCount();
-    if (filter === 'system') return this.notifications().filter(n => n.category === UserMessage.CategoryEnum.Alert).length;
-    if (filter === 'users') return this.notifications().filter(n => n.category !== UserMessage.CategoryEnum.Alert).length;
+    if (filter === 'system')
+      return this.notifications().filter((n) => n.category === UserMessage.CategoryEnum.Alert)
+        .length;
+    if (filter === 'users')
+      return this.notifications().filter((n) => n.category !== UserMessage.CategoryEnum.Alert)
+        .length;
     return 0;
   }
 }

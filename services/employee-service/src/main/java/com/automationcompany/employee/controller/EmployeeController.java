@@ -35,7 +35,6 @@ public class EmployeeController {
         return new ResponseEntity<>(createdEmployee, HttpStatus.CREATED);
     }
 
-
     @GetMapping
     @Operation(summary = "Get all employees", description = "Retrieves list of all employees")
     public ResponseEntity<List<EmployeeReadDto>> getAll() {

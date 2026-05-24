@@ -22,11 +22,6 @@ spring:
 
   kafka:
     bootstrap-servers: localhost:9092
-    consumer:
-      group-id: employee-service-group
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -46,7 +41,7 @@ eureka:
     fetch-registry: true
   instance:
     prefer-ip-address: true
-    hostname: localhost
+    ip-address: 127.0.0.1
     instance-id: ${spring.application.name}:${server.port}
 
 management:

@@ -6,6 +6,7 @@ import com.automationcompany.notification.model.UserMessage;
 import com.automationcompany.notification.repository.UserMessageRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -18,6 +19,9 @@ public class MessageService {
 
     private final UserMessageRepository userMessageRepository;
     private final UserMessageMapper userMessageMapper;
+
+    private final KafkaTemplate<String, NotificationEventDto> kafkaTemplate;
+    private static final String NOTIFICATION_TOPIC = "notification-events";
 
     public void saveMessageFromKafka(NotificationEventDto event) {
         UserMessage message = userMessageMapper.toEntity(event);

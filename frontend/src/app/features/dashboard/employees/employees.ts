@@ -16,14 +16,7 @@ import {
   Calendar,
   Building,
 } from 'lucide-angular';
-import {
-  EmployeeReadDto,
-  EmployeeReadDtoPositionLevelEnum,
-  EmployeeReadDtoDepartmentEnum,
-  EmployeeReadDtoEmploymentTypeEnum,
-  EmployeeReadDtoStatusEnum,
-  EmployeeManagementApi,
-} from './service/generated/employee';
+import { EmployeeManagementApi, EmployeeReadDto } from './service/generated';
 
 @Component({
   selector: 'app-employees',
@@ -134,7 +127,7 @@ export class Employees implements OnInit {
 
   toggleMenu(employeeId?: number, event?: Event): void {
     event?.stopPropagation();
-    this.openMenuId.set(this.openMenuId() === employeeId ? null : employeeId ?? null);
+    this.openMenuId.set(this.openMenuId() === employeeId ? null : (employeeId ?? null));
   }
 
   closeMenu(): void {
@@ -158,7 +151,7 @@ export class Employees implements OnInit {
 
   deleteEmployee(employee: EmployeeReadDto): void {
     if (employee.id) {
-      this.employeeApi._delete(employee.id).subscribe({
+      this.employeeApi._delete({ id: employee.id }).subscribe({
         next: () => {
           console.log('Employee deleted:', employee);
           this.loadEmployees();
@@ -175,7 +168,7 @@ export class Employees implements OnInit {
   toggleEmployee(employee: EmployeeReadDto & { selected?: boolean }): void {
     employee.selected = !employee.selected;
     this.employees.update((list) =>
-      list.map((e) => (e.id === employee.id ? { ...e, selected: employee.selected } : e))
+      list.map((e) => (e.id === employee.id ? { ...e, selected: employee.selected } : e)),
     );
   }
 

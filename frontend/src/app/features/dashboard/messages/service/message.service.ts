@@ -1,51 +1,23 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, Subject } from 'rxjs';
-import { MessageDto, MessageDtoCategoryEnum, MessageDtoPriorityEnum, MessageDtoTypeEnum } from '../../employees/service/generated/employee/model/message-dto';
+import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
+import { UserMessage } from '../../notifications/service/generated/model/userMessage';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MessageService {
-  private apiUrl = `${environment.api.baseUrl}/messages`;
-  private wsUrl = environment.api.baseUrl.replace('http', 'ws').replace('/api', '');
-  private messageSubject = new Subject<MessageDto>();
-  private webSocket?: WebSocket;
+  private apiUrl = `${environment.api.notificationServiceUrl}/api/messages`;
+  private employeeApiUrl = `${environment.api.employeeServiceUrl}/api/employees`;
 
-  http = inject(HttpClient);
+  private http = inject(HttpClient);
 
-  constructor() {
-    this.initializeWebSocket();
+  getMessages(): Observable<UserMessage[]> {
+    return this.http.get<UserMessage[]>(this.apiUrl);
   }
 
-  private initializeWebSocket(): void {
-    this.webSocket = new WebSocket(`${this.wsUrl}/ws/messages`);
-
-    this.webSocket.onmessage = (event) => {
-      const message: MessageDto = JSON.parse(event.data);
-      this.messageSubject.next(message);
-    };
-
-    this.webSocket.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
-
-    this.webSocket.onclose = () => {
-      console.log('WebSocket connection closed');
-      setTimeout(() => this.initializeWebSocket(), 5000);
-    };
-  }
-
-  getMessages(): Observable<MessageDto[]> {
-    return this.http.get<MessageDto[]>(this.apiUrl);
-  }
-
-  getMessageStream(): Observable<MessageDto> {
-    return this.messageSubject.asObservable();
-  }
-
-  markAsRead(id: number): Observable<void> {
+  markAsRead(id: string): Observable<void> {
     return this.http.patch<void>(`${this.apiUrl}/${id}/read`, {});
   }
 
@@ -53,29 +25,19 @@ export class MessageService {
     return this.http.patch<void>(`${this.apiUrl}/read-all`, {});
   }
 
-  deleteMessage(id: number): Observable<void> {
+  deleteMessage(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
   sendMessage(
     recipientId: number,
-    subject: string,
-    content: string,
-    category: MessageDtoCategoryEnum,
-    priority: MessageDtoPriorityEnum
-  ): Observable<MessageDto> {
-    return this.http.post<MessageDto>(this.apiUrl, {
-      recipientId,
-      subject,
-      content,
-      category,
-      priority
-    });
-  }
-
-  disconnect(): void {
-    if (this.webSocket) {
-      this.webSocket.close();
-    }
+    dto: {
+      subject: string;
+      content: string;
+      category: string;
+      priority: string;
+    },
+  ): Observable<void> {
+    return this.http.post<void>(`${this.employeeApiUrl}/${recipientId}/messages`, dto);
   }
 }

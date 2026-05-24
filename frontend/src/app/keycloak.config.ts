@@ -2,7 +2,7 @@ import { AutoRefreshTokenService, createInterceptorCondition, INCLUDE_BEARER_TOK
 import { environment } from "../environments/environment";
 
 const localhostCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
-  urlPattern: /^(http:\/\/localhost:8180)(\/.*)?$/i,
+  urlPattern: /^(http:\/\/localhost:8080)(\/.*)?$/i,
 });
 
 export const provideKeycloakAngular = () =>

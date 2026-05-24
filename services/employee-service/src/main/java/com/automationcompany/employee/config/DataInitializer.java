@@ -110,6 +110,13 @@ public class DataInitializer {
                         "19000.00", PositionLevel.SENIOR, DepartmentType.FINANCE, EmploymentType.FULL_TIME,
                         "ul. Morska 9", "Gdynia", "81-001",
                         "13131313131313131313131313", "Credit Agricole", "1313131313",
+                        "Paweł Krawczyk", "+48998765432", "Mąż"),
+
+                createEmployee("Admin", "Admin", "87020398265", "admin@admin.pl",
+                        "+48112345678", LocalDate.of(1987, 3, 3), LocalDate.of(2016, 8, 15),
+                        "19000.00", PositionLevel.SENIOR, DepartmentType.MANAGEMENT, EmploymentType.FULL_TIME,
+                        "ul. Morska 9", "Tychy", "81-001",
+                        "13131313131313131313131313", "Credit Agricole", "1313131313",
                         "Paweł Krawczyk", "+48998765432", "Mąż")
         );
 

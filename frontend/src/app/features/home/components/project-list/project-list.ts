@@ -29,18 +29,11 @@ export class ProjectList {
     this.filter$
       .pipe(
         debounceTime(300),
-        switchMap((filter) =>
-          this.projectApi.searchProjectCards(
-            { projectFilterDto: filter },
-            undefined,
-            undefined,
-            { httpHeaderAccept: 'application/json' }
-          )
-        )
+        switchMap((filter) => this.projectApi.searchProjectCards({ projectFilterDto: filter })),
       )
       .subscribe({
-        next: (projects: ProjectCardDto[]) => {
-          this.projects.set(projects ?? []);
+        next: (projects) => {
+          this.projects.set((projects as ProjectCardDto[]) ?? []);
           this.loading.set(false);
         },
         error: (err) => {

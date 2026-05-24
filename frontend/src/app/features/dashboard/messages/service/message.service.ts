@@ -8,8 +8,8 @@ import { UserMessage } from '../../notifications/service/generated/model/userMes
   providedIn: 'root',
 })
 export class MessageService {
-  private apiUrl = `${environment.api.notificationServiceUrl}/messages`;
-  private employeeApiUrl = `${environment.api.employeeServiceUrl}/employees`;
+  private apiUrl = `${environment.api.notificationServiceUrl}/api/messages`;
+  private employeeApiUrl = `${environment.api.employeeServiceUrl}/api/employees`;
 
   private http = inject(HttpClient);
 

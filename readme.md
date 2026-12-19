@@ -58,23 +58,23 @@ Each microservice is:
 - Built with **Spring MVC (blocking)**  
 
 ### 📁 Project Service
-- Project & task management  
-- Built with **Spring WebFlux (reactive)**  
+- Project management, employee assignments, and project search
+- Built with **Spring MVC and Spring Data JPA**; uses reactive `WebClient` for employee-service calls
 
 ### 📢 Notification Service
-- Handles system notifications  
-- Prepared for **event-driven communication (Kafka)**  
+- Consumes notification events through **Kafka** and stores them in **MongoDB**
+- Includes WebSocket support for real-time updates
 
 ### 📦 Common Domain
-- Shared models  
+- Shared DTOs
 - Reusable components  
 
 ---
 
 ## 🔄 Communication
 
-- **Synchronous:** REST via API Gateway  
-- **Asynchronous:** Apache Kafka (event-driven)  
+- **Synchronous:** REST through the API Gateway; project-service discovers employee-service through Eureka
+- **Asynchronous:** Kafka-based notification events
 
 ---
 
@@ -83,6 +83,7 @@ Each microservice is:
 - Authentication via **Keycloak**
 - OAuth2 Resource Server + JWT
 - Frontend integration using Keycloak Angular
+- Authorization rules are currently permissive in the services; do not treat this setup as production-secure.
 
 ---
 
@@ -109,7 +110,7 @@ Manage employees and organizational structure.
 ---
 
 ### 📁 Project Management
-Handle projects and tasks using a reactive service.  
+Manage projects, employee assignments, and project cards.
 ![Projects](docs/images/projects.png)
 
 ---
@@ -158,18 +159,68 @@ Secure login powered by OAuth2 and JWT.
 ### Prerequisites
 
 - Java 17+  
-- Node.js 18+  
+- Node.js 20.19+ or 22.12+
 - Docker & Docker Compose  
 
 ---
 
-### Run the application
+### Run the full stack with Docker Compose
 
 ```bash
-# clone repository
 git clone https://github.com/gruchh/AutomationCompanyManagement.git
-
 cd AutomationCompanyManagement
+cp .env.example .env
+```
 
-# start infrastructure & services
-docker-compose up --build
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Edit `.env` and set `SPRING_PROFILES_ACTIVE=prod` for the full Docker Compose stack. Replace the example credentials before exposing the application outside your machine.
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+Open the frontend at `http://localhost:4200` (or the value of `FRONTEND_PORT`). The frontend sends API requests through the gateway at `http://localhost:8080`.
+
+| Component | URL |
+| --- | --- |
+| API Gateway | `http://localhost:8080` |
+| Eureka | `http://localhost:8761` |
+| Config Server | `http://localhost:8888` |
+| Keycloak | `http://localhost:8180` |
+| Employee Service | `http://localhost:8081` |
+| Project Service | `http://localhost:8082` |
+| Notification Service | `http://localhost:8084` |
+
+View logs with `docker compose logs -f api-gateway project-service`. Stop the stack with `docker compose down`; this keeps the named database volumes.
+
+### Local development with Dockerized infrastructure
+
+Use this mode when running Spring services and Angular from your IDE or terminal. The infrastructure Compose file does not start the API Gateway, so start it locally alongside the business services; it listens on port `8080` and routes to services registered in Eureka.
+
+```bash
+docker compose -f docker-compose.infra.yml up -d
+```
+
+Run the Spring services with the `dev` profile and start Angular in another terminal:
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+The local development configuration uses Eureka on `8761`, Config Server on `8888`, Keycloak on `8180`, and the API Gateway on `8080`. Employee Service listens on `8083` and Project Service on `8085`. Make sure the API Gateway and Project Service are both registered in Eureka before using project endpoints from the frontend.
+
+### Checks
+
+Run the backend and frontend checks locally:
+
+```bash
+bash ./mvnw --batch-mode verify
+cd frontend
+npm ci
+npm test -- --watch=false --browsers=ChromeHeadless
+npm run build
+```
+
+On Windows, use `.\mvnw.cmd --batch-mode verify` for the Maven command.

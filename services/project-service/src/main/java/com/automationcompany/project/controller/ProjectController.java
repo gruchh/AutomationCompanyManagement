@@ -27,8 +27,9 @@ public class ProjectController {
     private final EmployeeWebClient employeeWebClient;
 
     @PostMapping
-    public ResponseEntity<Mono<ProjectDto>> createProject(@RequestBody @Valid ProjectCreateDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(projectService.createProject(dto));
+    public Mono<ResponseEntity<ProjectDto>> createProject(@RequestBody @Valid ProjectCreateDto dto) {
+        return projectService.createProject(dto)
+                .map(project -> ResponseEntity.status(HttpStatus.CREATED).body(project));
     }
 
     @GetMapping("/employees")

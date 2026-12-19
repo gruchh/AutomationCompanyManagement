@@ -39,8 +39,27 @@ public class MessageController {
 
     @PatchMapping("/{messageId}/read")
     @Operation(summary = "Mark message as read")
-    public ResponseEntity<Void> markAsRead(@PathVariable String messageId) {
-        messageService.markAsRead(messageId);
+    public ResponseEntity<Void> markAsRead(
+            @PathVariable String messageId,
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
+        messageService.markAsRead(messageId, jwt.getClaimAsString("email"));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/read-all")
+    @Operation(summary = "Mark all my messages as read")
+    public ResponseEntity<Void> markAllAsRead(
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
+        messageService.markAllAsRead(jwt.getClaimAsString("email"));
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{messageId}")
+    @Operation(summary = "Delete my message")
+    public ResponseEntity<Void> deleteMessage(
+            @PathVariable String messageId,
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
+        messageService.deleteMessage(messageId, jwt.getClaimAsString("email"));
         return ResponseEntity.noContent().build();
     }
 }

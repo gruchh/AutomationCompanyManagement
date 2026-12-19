@@ -23,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -93,9 +94,9 @@ public class ProjectServiceTest {
         when(projectRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(projectMapper.toDto(any())).thenReturn(expectedDto);
 
-        ProjectDto result = projectService.createProject(dto);
+        ProjectDto result = projectService.createProject(dto).block(Duration.ofSeconds(5));
 
-        assertThat(result).isNotNull();
+        assertThat(result).isEqualTo(expectedDto);
         System.out.println("Manager: " + manager.getFirstName() + " " + manager.getLastName() + " (id=" + manager.getId() + ")");
         System.out.println("Wynik z serwisu: " + result);
     }

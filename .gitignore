@@ -2,6 +2,7 @@ target/
 !.mvn/wrapper/maven-wrapper.jar
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.properties
+!.mvn/wrapper/maven-wrapper.properties
 .idea/
 *.iml
 *.ipr
@@ -22,6 +23,7 @@ frontend/.angular/
 frontend/.cache/
 frontend/.npm/
 frontend/src/environments/environment*.ts
+!frontend/src/environments/environment.ts
 .DS_Store
 Thumbs.db
 ehthumbs.db

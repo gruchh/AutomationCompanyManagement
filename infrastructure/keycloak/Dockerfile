@@ -12,6 +12,7 @@ USER root
 COPY init-users.sh /opt/keycloak/bin/init-users.sh
 RUN chmod +x /opt/keycloak/bin/init-users.sh
 USER keycloak
+COPY realm-export.json /opt/keycloak/data/import/realm-export.json
 ENV KC_DB=postgres
 ENV KC_HTTP_ENABLED=true
 ENV KC_HEALTH_ENABLED=true

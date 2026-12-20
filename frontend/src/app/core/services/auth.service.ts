@@ -26,7 +26,10 @@ export class AuthService {
     if (this.keycloak.authenticated) {
       const profile = await this.keycloak.loadUserProfile();
       this.user.set({
-        name: `${profile?.firstName} ${profile?.lastName}`,
+        name:
+          [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') ||
+          profile?.username ||
+          '',
         email: profile?.email,
         username: profile?.username,
       });

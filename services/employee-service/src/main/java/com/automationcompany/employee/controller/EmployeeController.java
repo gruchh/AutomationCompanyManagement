@@ -4,6 +4,7 @@ import com.automationcompany.commondomain.dto.EmployeeSimpleDto;
 import com.automationcompany.commondomain.dto.EmployeeReadDto;
 import com.automationcompany.employee.model.dto.EmployeeCreateDto;
 import com.automationcompany.employee.model.dto.EmployeeUpdateDto;
+import com.automationcompany.employee.model.dto.KeycloakAccountLinkDto;
 import com.automationcompany.employee.model.dto.SendMessageDto;
 import com.automationcompany.employee.service.EmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -79,6 +80,21 @@ public class EmployeeController {
                         "roles", authentication.getAuthorities()
                 )
         );
+    }
+
+    @GetMapping("/me/employee")
+    @Operation(summary = "Get the employee linked to the current Keycloak account")
+    public ResponseEntity<EmployeeSimpleDto> getCurrentEmployee(Authentication authentication) {
+        return ResponseEntity.ok(employeeService.getCurrentEmployee(authentication));
+    }
+
+    @PutMapping("/{id}/keycloak-account")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Link employee to a Keycloak account")
+    public void linkKeycloakAccount(
+            @PathVariable Long id,
+            @Valid @RequestBody KeycloakAccountLinkDto request) {
+        employeeService.linkKeycloakAccount(id, request.getKeycloakUserId());
     }
 
     @GetMapping("/{id}/simple")

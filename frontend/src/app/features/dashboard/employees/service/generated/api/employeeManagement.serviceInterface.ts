@@ -15,6 +15,7 @@ import { EmployeeCreateDto } from '../model/models';
 import { EmployeeReadDto } from '../model/models';
 import { EmployeeSimpleDto } from '../model/models';
 import { EmployeeUpdateDto } from '../model/models';
+import { KeycloakAccountLinkDto } from '../model/models';
 import { SendMessageDto } from '../model/models';
 
 
@@ -35,6 +36,11 @@ export interface GetByIdRequestParams {
 
 export interface GetSimpleEmployeeRequestParams {
     id: number;
+}
+
+export interface LinkKeycloakAccountRequestParams {
+    id: number;
+    keycloakAccountLinkDto: KeycloakAccountLinkDto;
 }
 
 export interface SendMessageRequestParams {
@@ -80,6 +86,12 @@ export interface EmployeeManagementApiInterface {
     getById(requestParameters: GetByIdRequestParams, extraHttpRequestParams?: any): Observable<EmployeeReadDto>;
 
     /**
+     * Get the employee linked to the current Keycloak account
+     * 
+*/
+    getCurrentEmployee(extraHttpRequestParams?: any): Observable<EmployeeSimpleDto>;
+
+    /**
      * Get current authenticated user
      * Returns details of the currently authenticated user based on the Bearer token
 */
@@ -91,6 +103,13 @@ export interface EmployeeManagementApiInterface {
 * @param requestParameters
      */
     getSimpleEmployee(requestParameters: GetSimpleEmployeeRequestParams, extraHttpRequestParams?: any): Observable<EmployeeSimpleDto>;
+
+    /**
+     * Link employee to a Keycloak account
+     * 
+* @param requestParameters
+     */
+    linkKeycloakAccount(requestParameters: LinkKeycloakAccountRequestParams, extraHttpRequestParams?: any): Observable<{}>;
 
     /**
      * 

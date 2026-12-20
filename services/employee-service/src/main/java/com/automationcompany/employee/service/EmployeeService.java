@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -93,6 +94,25 @@ public class EmployeeService {
     }
 
     @Transactional(readOnly = true)
+    public EmployeeSimpleDto getCurrentEmployee(Authentication authentication) {
+        return employeeMapper.toSimpleDto(getEmployeeFromToken(authentication));
+    }
+
+    @Transactional
+    public void linkKeycloakAccount(Long employeeId, String keycloakUserId) {
+        Employee employee = getEmployeeEntityById(employeeId);
+        employeeRepository.findByKeycloakUserId(keycloakUserId)
+                .filter(linkedEmployee -> !Objects.equals(linkedEmployee.getId(), employeeId))
+                .ifPresent(linkedEmployee -> {
+                    throw new EmployeeAlreadyExistsException(
+                            "Keycloak account is already linked to another employee");
+                });
+
+        employee.setKeycloakUserId(keycloakUserId);
+        employeeRepository.save(employee);
+    }
+
+    @Transactional(readOnly = true)
     public void sendMessageToEmployee(Long recipientId, SendMessageDto request, Authentication authentication) {
         Employee sender = getEmployeeFromToken(authentication);
 
@@ -109,19 +129,17 @@ public class EmployeeService {
     }
 
     private Employee getEmployeeFromToken(Authentication authentication) {
-        String usernameOrEmail;
-
-        if (authentication.getPrincipal() instanceof Jwt jwt) {
-            usernameOrEmail = jwt.getClaimAsString("email");
-            if (usernameOrEmail == null) {
-                usernameOrEmail = jwt.getSubject();
-            }
-        } else {
-            usernameOrEmail = authentication.getName();
+        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
+            throw new IllegalArgumentException("A valid Keycloak access token is required");
         }
 
-        String finalEmail = usernameOrEmail;
-        return employeeRepository.findByEmail(finalEmail)
-                .orElseThrow(() -> new EmployeeNotFoundException("Current logged in employee not found with email: " + finalEmail));
+        String keycloakUserId = jwt.getSubject();
+        if (keycloakUserId == null || keycloakUserId.isBlank()) {
+            throw new IllegalArgumentException("Keycloak access token does not contain a subject");
+        }
+
+        return employeeRepository.findByKeycloakUserId(keycloakUserId)
+                .orElseThrow(() -> new EmployeeNotFoundException(
+                        "Current Keycloak account is not linked to an employee"));
     }
 }

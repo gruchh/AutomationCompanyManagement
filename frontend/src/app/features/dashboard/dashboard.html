@@ -1,44 +1,127 @@
-<div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-  <div class="bg-[#1e293b] rounded-2xl p-5 shadow">
-    <p class="text-gray-400 text-sm">Applied Jobs</p>
-    <h2 class="text-3xl font-bold mt-2">45</h2>
-  </div>
-
-  <div class="bg-[#1e293b] rounded-2xl p-5 shadow">
-    <p class="text-gray-400 text-sm">Shortlisted</p>
-    <h2 class="text-3xl font-bold mt-2">23</h2>
-  </div>
-
-  <div class="bg-[#1e293b] rounded-2xl p-5 shadow">
-    <p class="text-gray-400 text-sm">Interviews</p>
-    <h2 class="text-3xl font-bold mt-2">18</h2>
-  </div>
-
-  <div class="lg:col-span-2 bg-[#1e293b] rounded-2xl p-5 shadow">
-    <h3 class="text-lg font-semibold mb-4">Recommended Jobs</h3>
-    <div class="grid sm:grid-cols-2 gap-4">
-      <div class="bg-[#0f172a] p-4 rounded-xl hover:bg-[#111c2e] transition">
-        <p class="font-medium">Discord - UI/UX Designer</p>
-        <p class="text-gray-400 text-sm mt-1">Remote | Full Time</p>
-      </div>
-      <div class="bg-[#0f172a] p-4 rounded-xl hover:bg-[#111c2e] transition">
-        <p class="font-medium">Spotify - UX Designer</p>
-        <p class="text-gray-400 text-sm mt-1">Onsite | Full Time</p>
-      </div>
+<main class="h-full overflow-y-auto p-5 text-slate-100 md:p-8">
+  <header
+    class="mb-7 flex flex-col gap-5 rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-6 shadow-lg sm:flex-row sm:items-center sm:justify-between md:p-8"
+  >
+    <div>
+      <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300">
+        Centrum zarządzania
+      </p>
+      <h1 class="text-2xl font-bold tracking-tight text-white md:text-3xl">
+        Dzień dobry, {{ firstName() }}
+      </h1>
+      <p class="mt-2 text-sm text-slate-400">
+        Oto podsumowanie Twoich projektów i bieżących zadań.
+      </p>
+      @if (user(); as currentUser) {
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-300">
+          @if (currentUser.email) {
+            <span>{{ currentUser.email }}</span>
+          }
+          @if (currentUser.username) {
+            <span class="text-slate-500">Konto: {{ currentUser.username }}</span>
+          }
+        </div>
+      }
     </div>
-  </div>
 
-  <div class="bg-[#1e293b] rounded-2xl p-5 shadow">
-    <h3 class="text-lg font-semibold mb-4">Upcoming Schedule</h3>
-    <div class="space-y-3">
-      <div class="bg-[#0f172a] p-3 rounded-lg">
-        <p class="font-medium">Interview with Figma</p>
-        <p class="text-gray-400 text-sm">10:00 AM - 11:00 AM</p>
-      </div>
-      <div class="bg-[#0f172a] p-3 rounded-lg">
-        <p class="font-medium">UI Task Review</p>
-        <p class="text-gray-400 text-sm">2:00 PM - 3:00 PM</p>
-      </div>
+    <div
+      class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-indigo-400/30 bg-indigo-500/15 text-lg font-bold text-indigo-200"
+      aria-label="Inicjały użytkownika"
+      role="img"
+    >
+      {{ initials() || 'U' }}
     </div>
-  </div>
-</div>
+  </header>
+
+  @if (isLoading()) {
+    <section
+      class="rounded-2xl border border-slate-700 bg-slate-800 p-8 text-center text-sm text-slate-400"
+      role="status"
+    >
+      Ładowanie podsumowania projektów...
+    </section>
+  } @else if (error()) {
+    <section
+      class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm text-amber-200"
+      role="alert"
+    >
+      {{ error() }}
+    </section>
+  } @else {
+    <section aria-label="Statystyki projektów" class="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <article class="rounded-2xl border border-slate-700 bg-slate-800 p-5 shadow-lg">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-slate-400">Moje projekty</p>
+          <span class="rounded-xl bg-indigo-500/15 p-2 text-indigo-300">
+            <lucide-icon [img]="BriefcaseIcon" class="h-5 w-5"></lucide-icon>
+          </span>
+        </div>
+        <p class="mt-4 text-3xl font-bold text-white">{{ stats().total }}</p>
+        <p class="mt-1 text-xs text-slate-500">Przypisane lub prowadzone przez Ciebie</p>
+      </article>
+
+      <article class="rounded-2xl border border-slate-700 bg-slate-800 p-5 shadow-lg">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-slate-400">W trakcie</p>
+          <span class="rounded-xl bg-sky-500/15 p-2 text-sky-300">
+            <lucide-icon [img]="ClockIcon" class="h-5 w-5"></lucide-icon>
+          </span>
+        </div>
+        <p class="mt-4 text-3xl font-bold text-sky-300">{{ stats().inProgress }}</p>
+        <p class="mt-1 text-xs text-slate-500">Projekty aktywnie realizowane</p>
+      </article>
+
+      <article class="rounded-2xl border border-slate-700 bg-slate-800 p-5 shadow-lg">
+        <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-slate-400">Zakończone</p>
+          <span class="rounded-xl bg-emerald-500/15 p-2 text-emerald-300">
+            <lucide-icon [img]="CheckCircleIcon" class="h-5 w-5"></lucide-icon>
+          </span>
+        </div>
+        <p class="mt-4 text-3xl font-bold text-emerald-300">{{ stats().completed }}</p>
+        <p class="mt-1 text-xs text-slate-500">Zrealizowane projekty</p>
+      </article>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-700 bg-slate-800 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 px-5 py-4">
+        <div>
+          <h2 class="font-semibold text-white">Twoje projekty</h2>
+          <p class="mt-1 text-xs text-slate-400">Projekty przypisane do Ciebie lub prowadzone przez Ciebie</p>
+        </div>
+        <a
+          routerLink="/dashboard/projects"
+          class="rounded-lg border border-slate-600 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-indigo-400 hover:text-white"
+        >
+          Zobacz wszystkie
+        </a>
+      </div>
+
+      @if (projects().length === 0) {
+        <p class="px-5 py-10 text-center text-sm text-slate-400">
+          Nie masz jeszcze przypisanych projektów.
+        </p>
+      } @else {
+        <ul class="divide-y divide-slate-700">
+          @for (project of projects(); track project.id) {
+            <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+              <div class="min-w-0">
+                <p class="truncate font-medium text-slate-100">
+                  {{ project.name || 'Projekt bez nazwy' }}
+                </p>
+                @if (project.location) {
+                  <p class="mt-1 text-xs text-slate-400">{{ project.location }}</p>
+                }
+              </div>
+              <span
+                class="shrink-0 rounded-full border border-slate-600 bg-slate-700/60 px-3 py-1 text-xs font-medium text-slate-300"
+              >
+                {{ statusLabel(project.status) }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</main>

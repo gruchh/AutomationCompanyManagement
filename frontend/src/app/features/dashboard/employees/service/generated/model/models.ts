@@ -8,4 +8,5 @@ export * from './employeeCreateDto';
 export * from './employeeReadDto';
 export * from './employeeSimpleDto';
 export * from './employeeUpdateDto';
+export * from './keycloakAccountLinkDto';
 export * from './sendMessageDto';

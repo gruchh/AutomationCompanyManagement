@@ -40,6 +40,9 @@ public class Employee {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @Column(name = "keycloak_user_id", unique = true, length = 255)
+    private String keycloakUserId;
+
     @Column(length = 20)
     private String phoneNumber;
 

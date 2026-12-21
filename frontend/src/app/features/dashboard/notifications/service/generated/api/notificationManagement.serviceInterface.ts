@@ -17,6 +17,10 @@ import { UserMessage } from '../model/models';
 import { Configuration }                                     from '../configuration';
 
 
+export interface DeleteMessageRequestParams {
+    messageId: string;
+}
+
 export interface MarkAsReadRequestParams {
     messageId: string;
 }
@@ -25,6 +29,13 @@ export interface MarkAsReadRequestParams {
 export interface NotificationManagementApiInterface {
     defaultHeaders: HttpHeaders;
     configuration: Configuration;
+
+    /**
+     * Delete my message
+     * 
+* @param requestParameters
+     */
+    deleteMessage(requestParameters: DeleteMessageRequestParams, extraHttpRequestParams?: any): Observable<{}>;
 
     /**
      * Get my messages
@@ -37,6 +48,12 @@ export interface NotificationManagementApiInterface {
      * 
 */
     getUnreadCount(extraHttpRequestParams?: any): Observable<number>;
+
+    /**
+     * Mark all my messages as read
+     * 
+*/
+    markAllAsRead(extraHttpRequestParams?: any): Observable<{}>;
 
     /**
      * Mark message as read

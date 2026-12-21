@@ -11,10 +11,11 @@ const isAccessAllowed = async (
 
   const requiredRole = route.data['role'];
   if (!requiredRole) {
-    return false;
+    return authenticated;
   }
 
   const hasRequiredRole = (role: string): boolean =>
+    grantedRoles.realmRoles.includes(role) ||
     Object.values(grantedRoles.resourceRoles).some((roles) => roles.includes(role));
 
   if (authenticated && hasRequiredRole(requiredRole)) {

@@ -7,6 +7,5 @@ export const PROFILE_ROUTES: Routes = [
     path: '',
     component: Profile,
     canActivate: [canActivateAuthRole],
-    data: { role: 'user' },
   },
 ];

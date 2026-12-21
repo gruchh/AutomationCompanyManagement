@@ -1,15 +1,21 @@
-import { Component, input, output } from '@angular/core';
-import { LucideAngularModule, Search, Bell, Menu } from 'lucide-angular';
+import { Component, inject, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LucideAngularModule, Search, Bell, Menu, LogOut, UserRound } from 'lucide-angular';
+import { AuthService } from '../../../../core/services/auth.service';
+import { MENU_ITEMS } from '../../../../shared/config/menu.config';
 
 @Component({
   selector: 'app-dashboard-navbar',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, RouterLink],
   templateUrl: './dashboard-navbar.html',
 })
 export class DashboardNavbar {
+  private readonly auth = inject(AuthService);
+
   isMenuOpen = input.required<boolean>();
   isMenuOpenChange = output<boolean>();
+  readonly menuItems = MENU_ITEMS;
 
   toggleMenu() {
     this.isMenuOpenChange.emit(!this.isMenuOpen());
@@ -22,4 +28,10 @@ export class DashboardNavbar {
   readonly Search = Search;
   readonly Bell = Bell;
   readonly Menu = Menu;
+  readonly LogOut = LogOut;
+  readonly UserRound = UserRound;
+
+  logout(): void {
+    this.auth.logout();
+  }
 }

@@ -1,18 +1,190 @@
-<div class="section">
-  <header>
-    <h1>Welcome, {{ user?.name }}</h1>
-    <p class="description">
-      This page is protected by an Auth Guard and uses the <code>*kaHasRoles</code> structural directive to restrict
-      access based on user roles.
-    </p>
-  </header>
+<main class="h-full overflow-y-auto rounded-xl bg-slate-950/40 p-4 md:p-6">
+  <div class="mx-auto max-w-6xl space-y-5">
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <a
+          routerLink="/dashboard"
+          class="mb-2 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
+        >
+          <lucide-icon [img]="ArrowLeft" class="h-4 w-4"></lucide-icon>
+          Powrót do dashboardu
+        </a>
+        <h1 class="text-2xl font-bold text-white">Profil użytkownika</h1>
+      </div>
+    </header>
 
-  <main>
-    <section class="profile-card">
-      <h2>Profile Details</h2>
-      <p><strong>Name:</strong> {{ user?.name }}</p>
-      <p><strong>Email:</strong> {{ user?.email }}</p>
-      <p><strong>Username:</strong> {{ user?.username }}</p>
-    </section>
-  </main>
-</div>
+    @if (loading()) {
+      <div class="rounded-xl border border-slate-800 bg-slate-900 p-8 text-center text-slate-400">
+        Ładowanie danych profilu...
+      </div>
+    } @else if (error()) {
+      <div class="rounded-xl border border-red-500/30 bg-red-500/10 p-6 text-red-200">
+        {{ error() }}
+      </div>
+    } @else {
+      @if (user(); as profile) {
+        <section class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+          <div class="flex flex-col gap-5 border-b border-slate-800 p-5 sm:flex-row sm:items-center">
+            <div class="flex h-16 w-16 items-center justify-center rounded-full border border-indigo-400/40 bg-indigo-500/20">
+              <lucide-icon [img]="UserRound" class="h-8 w-8 text-indigo-300"></lucide-icon>
+            </div>
+            <div class="min-w-0">
+              <h2 class="truncate text-xl font-bold text-white">{{ profile.name || 'Użytkownik' }}</h2>
+              <p class="mt-1 text-sm text-slate-400">&#64;{{ profile.username || 'brak nazwy użytkownika' }}</p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                @for (role of profile.realmRoles ?? []; track role) {
+                  <span class="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-200">
+                    {{ role }}
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-px bg-slate-800 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Email</p>
+              <p class="mt-1 break-all text-sm text-slate-200">{{ profile.email || 'Brak danych' }}</p>
+            </div>
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Imię</p>
+              <p class="mt-1 text-sm text-slate-200">{{ profile.firstName || 'Brak danych' }}</p>
+            </div>
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Nazwisko</p>
+              <p class="mt-1 text-sm text-slate-200">{{ profile.lastName || 'Brak danych' }}</p>
+            </div>
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">ID użytkownika</p>
+              <p class="mt-1 break-all font-mono text-xs text-slate-300">{{ profile.id || profile.subject || 'Brak danych' }}</p>
+            </div>
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Konto aktywne</p>
+              <p class="mt-1 text-sm text-slate-200">{{ formatValue(profile.enabled) }}</p>
+            </div>
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Email zweryfikowany</p>
+              <p class="mt-1 text-sm text-slate-200">{{ formatValue(profile.emailVerified) }}</p>
+            </div>
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Uwierzytelnianie dwuskładnikowe</p>
+              <p class="mt-1 text-sm text-slate-200">{{ formatValue(profile.totp) }}</p>
+            </div>
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Konto utworzone</p>
+              <p class="mt-1 text-sm text-slate-200">{{ formatMilliseconds(profile.createdTimestamp) }}</p>
+            </div>
+            <div class="bg-slate-900 p-5">
+              <p class="text-xs uppercase tracking-wide text-slate-500">Session state</p>
+              <p class="mt-1 break-all font-mono text-xs text-slate-300">{{ profile.sessionState || 'Brak danych' }}</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid gap-5 lg:grid-cols-2">
+          <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
+              <lucide-icon [img]="ShieldCheck" class="h-5 w-5 text-indigo-300"></lucide-icon>
+              Role realmowe
+            </h2>
+            @if ((profile.realmRoles?.length ?? 0) > 0) {
+              <div class="flex flex-wrap gap-2">
+                @for (role of profile.realmRoles ?? []; track role) {
+                  <span class="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-200">{{ role }}</span>
+                }
+              </div>
+            } @else {
+              <p class="text-sm text-slate-400">Brak ról realmowych.</p>
+            }
+          </section>
+
+          <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <h2 class="mb-4 text-lg font-semibold text-white">Role aplikacji i klientów</h2>
+            @if ((profile.resourceRoles?.length ?? 0) > 0) {
+              <div class="space-y-3">
+                @for (resource of profile.resourceRoles ?? []; track resource.clientId) {
+                  <div>
+                    <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{{ resource.clientId }}</p>
+                    <div class="flex flex-wrap gap-2">
+                      @for (role of resource.roles; track role) {
+                        <span class="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm text-slate-200">{{ role }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="text-sm text-slate-400">Brak ról klientów.</p>
+            }
+          </section>
+        </div>
+
+        @if (attributeEntries().length > 0) {
+          <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <h2 class="mb-4 text-lg font-semibold text-white">Atrybuty profilu Keycloak</h2>
+            <dl class="grid gap-px overflow-hidden rounded-lg bg-slate-800 sm:grid-cols-2">
+              @for (entry of attributeEntries(); track entry[0]) {
+                <div class="bg-slate-900 p-4">
+                  <dt class="text-xs uppercase tracking-wide text-slate-500">{{ entry[0] }}</dt>
+                  <dd class="mt-1 break-words text-sm text-slate-200">{{ formatValue(entry[1]) }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+        }
+
+        <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="mb-4 text-lg font-semibold text-white">Dane sesji i tokena</h2>
+          <dl class="grid gap-px overflow-hidden rounded-lg bg-slate-800 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="bg-slate-900 p-4">
+              <dt class="text-xs uppercase tracking-wide text-slate-500">Issuer</dt>
+              <dd class="mt-1 break-all text-sm text-slate-200">{{ profile.issuer || 'Brak danych' }}</dd>
+            </div>
+            <div class="bg-slate-900 p-4">
+              <dt class="text-xs uppercase tracking-wide text-slate-500">Subject</dt>
+              <dd class="mt-1 break-all font-mono text-xs text-slate-300">{{ profile.subject || 'Brak danych' }}</dd>
+            </div>
+            <div class="bg-slate-900 p-4">
+              <dt class="text-xs uppercase tracking-wide text-slate-500">Authorized party</dt>
+              <dd class="mt-1 text-sm text-slate-200">{{ profile.authorizedParty || 'Brak danych' }}</dd>
+            </div>
+            <div class="bg-slate-900 p-4">
+              <dt class="text-xs uppercase tracking-wide text-slate-500">Uwierzytelniono</dt>
+              <dd class="mt-1 text-sm text-slate-200">{{ formatTimestamp(profile.authTime) }}</dd>
+            </div>
+            <div class="bg-slate-900 p-4">
+              <dt class="text-xs uppercase tracking-wide text-slate-500">Token wydano</dt>
+              <dd class="mt-1 text-sm text-slate-200">{{ formatTimestamp(profile.issuedAt) }}</dd>
+            </div>
+            <div class="bg-slate-900 p-4">
+              <dt class="text-xs uppercase tracking-wide text-slate-500">Token wygasa</dt>
+              <dd class="mt-1 text-sm text-slate-200">{{ formatTimestamp(profile.expiresAt) }}</dd>
+            </div>
+            <div class="bg-slate-900 p-4">
+              <dt class="text-xs uppercase tracking-wide text-slate-500">Poziom uwierzytelnienia</dt>
+              <dd class="mt-1 text-sm text-slate-200">{{ profile.authenticationContextClassReference || 'Brak danych' }}</dd>
+            </div>
+            <div class="bg-slate-900 p-4 sm:col-span-2">
+              <dt class="text-xs uppercase tracking-wide text-slate-500">Metody uwierzytelnienia</dt>
+              <dd class="mt-1 text-sm text-slate-200">{{ profile.authenticationMethodsReference?.join(', ') || 'Brak danych' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        @if (claimEntries().length > 0) {
+          <section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+            <h2 class="mb-4 text-lg font-semibold text-white">Pozostałe claims tokena</h2>
+            <dl class="grid gap-px overflow-hidden rounded-lg bg-slate-800 md:grid-cols-2">
+              @for (entry of claimEntries(); track entry[0]) {
+                <div class="bg-slate-900 p-4">
+                  <dt class="text-xs uppercase tracking-wide text-slate-500">{{ entry[0] }}</dt>
+                  <dd class="mt-1 break-words font-mono text-xs text-slate-300">{{ formatValue(entry[1]) }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+        }
+      }
+    }
+  </div>
+</main>

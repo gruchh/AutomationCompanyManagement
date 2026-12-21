@@ -7,7 +7,7 @@ describe('getVisibleMenuItems', () => {
   it('hides administration from users without the ADMIN role', () => {
     const labels = getVisibleMenuItems(regularUser).map((item) => item.label);
 
-    expect(labels).not.toContain('ADMINISTRACJA');
+    expect(labels).not.toContain('Administracja');
   });
 
   it('shows administration to users with the ADMIN realm role', () => {
@@ -15,7 +15,7 @@ describe('getVisibleMenuItems', () => {
       (item) => item.label,
     );
 
-    expect(labels).toContain('ADMINISTRACJA');
+    expect(labels).toContain('Administracja');
   });
 
   it('shows administration to users with the ADMIN client role', () => {
@@ -24,6 +24,6 @@ describe('getVisibleMenuItems', () => {
       resourceRoles: [{ clientId: 'frontend', roles: ['ADMIN'] }],
     }).map((item) => item.label);
 
-    expect(labels).toContain('ADMINISTRACJA');
+    expect(labels).toContain('Administracja');
   });
 });

@@ -4,12 +4,10 @@
   <div class="flex items-center justify-center lg:justify-center mb-10">
     <a
       routerLink="/"
-      class="flex items-center justify-center lg:justify-center mb-10 cursor-pointer"
+      class="flex items-center justify-center gap-3 lg:justify-center mb-10 cursor-pointer"
+      aria-label="WireWhisperer - strona główna"
     >
-      <lucide-icon [img]="Worm" class="w-6 h-6 text-indigo-400 md:block lg:hidden"></lucide-icon>
-      <span class="hidden lg:block text-2xl font-bold text-indigo-400 tracking-wide"
-      >WireWhisperer</span
-      >
+      <app-brand-lockup [compactAtMedium]="true"></app-brand-lockup>
     </a>
   </div>
   <nav class="flex flex-col gap-2">
@@ -34,10 +32,11 @@
       class="flex items-center gap-3 px-3 py-2 rounded-lg transition hover:bg-[#1e293b] hover:text-white justify-center lg:justify-start"
       aria-label="Otwórz profil użytkownika"
     >
-      <div class="w-9 h-9 rounded-full border border-gray-600 bg-indigo-500/20 flex items-center justify-center flex-shrink-0">
-        <lucide-icon [img]="UserRound" class="w-5 h-5 text-indigo-300"></lucide-icon>
+      <div class="w-9 h-9 rounded-full border border-lime-300/30 bg-lime-300/10 flex items-center justify-center flex-shrink-0">
+        <lucide-icon [img]="UserRound" class="w-5 h-5 text-lime-300"></lucide-icon>
       </div>
       <div class="hidden lg:flex flex-col min-w-0">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400">Witaj</span>
         <span class="text-sm font-semibold text-white truncate">{{ user()?.name || 'Użytkownik' }}</span>
         <span class="text-xs text-gray-400 truncate">
           {{ user()?.realmRoles?.[0] || user()?.username || 'Konto Keycloak' }}
@@ -47,7 +46,7 @@
   </div>
   <div class="mt-4 flex justify-center lg:justify-start">
     <a
-      class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#1e293b] hover:text-white transition justify-center lg:justify-start" (click)="logout()"
+      class="flex cursor-pointer items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#1e293b] hover:text-orange-300 transition justify-center lg:justify-start" (click)="logout()"
     >
       <lucide-icon [img]="LogOut" class="w-5 h-5"></lucide-icon>
       <span class="hidden lg:inline">Logout</span>

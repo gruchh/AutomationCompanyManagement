@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+.brand-wordmark {
+  font-family: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif;
+  letter-spacing: 0.035em;
+}

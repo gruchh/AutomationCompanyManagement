@@ -3,19 +3,20 @@ import { RouterLink } from '@angular/router';
 import {
   LucideAngularModule,
   LayoutDashboard,
-  TowerControl,
   Search,
   ShieldCheck,
+  UserRound,
 } from 'lucide-angular';
 
 import { AuthService } from '../../core/services/auth.service';
 import { ProjectFilterStore } from '../../core/store/project-filter.store';
 import { ProjectCardDto } from '../../features/dashboard/projects/service/generated';
+import { BrandLockup } from '../../shared/brand-lockup/brand-lockup';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule],
+  imports: [RouterLink, LucideAngularModule, BrandLockup],
   templateUrl: './navbar.html',
 })
 export class Navbar {
@@ -26,9 +27,9 @@ export class Navbar {
   isLoggedIn = this.auth.isLoggedIn;
 
   readonly LayoutDashboard = LayoutDashboard;
-  readonly TowerControl = TowerControl;
   readonly Search = Search;
   readonly ShieldCheck = ShieldCheck;
+  readonly UserRound = UserRound;
 
   readonly Tech = ProjectCardDto.TechnologiesEnum;
 

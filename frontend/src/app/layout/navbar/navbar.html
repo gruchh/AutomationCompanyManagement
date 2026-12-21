@@ -1,17 +1,9 @@
 <nav
-  class="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 border-b border-purple-700 px-6 py-3 flex items-center justify-between shadow-lg z-20"
+  class="bg-[#111820] border-b border-[#2b3945] min-h-[60px] px-4 sm:px-6 py-3 flex items-center justify-between shadow-lg z-20"
 >
   <!-- LEFT -->
-  <div class="flex items-center space-x-3">
-    <div class="w-9 h-9 bg-purple-600 rounded-lg flex items-center justify-center shadow-md">
-      <lucide-angular [img]="TowerControl" class="w-5 h-5 text-white"></lucide-angular>
-    </div>
-    <div class="flex flex-col">
-      <span class="text-lg font-bold text-white">WireWhisperer</span>
-      <span class="text-xs text-purple-200 hidden md:block">
-        every cable tells a story – we make it sing
-      </span>
-    </div>
+  <div class="flex min-w-0 items-center">
+    <app-brand-lockup></app-brand-lockup>
   </div>
 
   <!-- SEARCH -->
@@ -22,17 +14,18 @@
           type="text"
           placeholder="Szukaj projektów, klientów, technologii..."
           (input)="onSearch($event)"
-          class="w-full pl-10 pr-4 py-2 rounded-lg bg-white/90 border text-sm"
+          class="w-full pl-10 pr-4 py-2 rounded-lg bg-[#18232d] border border-[#34424d] text-sm text-slate-100 placeholder:text-slate-400 focus:border-lime-400 focus:outline-none focus:ring-2 focus:ring-lime-400/20 transition"
         />
         <lucide-angular
           [img]="Search"
-          class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-purple-400"
+          class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lime-300"
         ></lucide-angular>
       </div>
 
       <button
+        type="button"
         (click)="performSearch()"
-        class="bg-white text-purple-600 px-5 py-2 rounded-lg text-sm font-semibold"
+        class="bg-lime-400 text-[#111820] px-5 py-2 rounded-lg text-sm font-semibold hover:bg-lime-300 transition shadow-sm"
       >
         Szukaj
       </button>
@@ -43,20 +36,47 @@
   <div class="flex items-center space-x-4">
     @if (!isLoggedIn()) {
       <button
+        type="button"
         (click)="login()"
-        class="bg-white text-purple-700 px-5 py-2 rounded-lg text-sm font-semibold"
+        class="bg-lime-400 text-[#111820] px-5 py-2 rounded-lg text-sm font-semibold hover:bg-lime-300 transition shadow-sm"
       >
-        <lucide-angular [img]="ShieldCheck" class="w-5 h-5 inline"></lucide-angular>
+        <lucide-angular [img]="ShieldCheck" class="w-5 h-5 inline mr-1"></lucide-angular>
         Zaloguj
       </button>
     } @else {
-      <button [routerLink]="['/dashboard']">
-        <lucide-angular [img]="LayoutDashboard" class="w-5 h-5 text-white"></lucide-angular>
+      <button
+        type="button"
+        [routerLink]="['/dashboard']"
+        aria-label="Otwórz dashboard"
+        class="w-10 h-10 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-slate-300 hover:bg-white/10 hover:text-lime-300 transition"
+      >
+        <lucide-angular [img]="LayoutDashboard" class="w-5 h-5"></lucide-angular>
       </button>
 
       <div class="flex items-center gap-3 text-white">
-        <span>{{ user()?.name || 'User' }}</span>
-        <button (click)="logout()" class="text-xs underline">
+        <div
+          role="group"
+          class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5"
+          [attr.aria-label]="'Witaj, ' + (user()?.name || 'Użytkowniku')"
+          [title]="'Witaj, ' + (user()?.name || 'Użytkowniku')"
+        >
+          <lucide-angular
+            [img]="UserRound"
+            class="w-4 h-4 text-lime-300"
+            aria-hidden="true"
+          ></lucide-angular>
+          <span class="hidden xl:inline max-w-[14rem] truncate text-sm font-medium">
+            Witaj, {{ user()?.name || 'Użytkowniku' }}
+          </span>
+          <span class="sr-only xl:hidden">
+            Witaj, {{ user()?.name || 'Użytkowniku' }}
+          </span>
+        </div>
+        <button
+          type="button"
+          (click)="logout()"
+          class="text-xs text-slate-300 hover:text-orange-300 transition"
+        >
           Wyloguj
         </button>
       </div>
@@ -65,41 +85,55 @@
 </nav>
 
 <!-- TECHNOLOGY FILTER BAR -->
-<div class="bg-gray-100 px-6 py-2 flex gap-4 overflow-x-auto">
-
-  <button (click)="filterByTechnology(Tech.SiemensS7)" class="text-center">
-    <div class="w-11 h-11 bg-indigo-500 rounded-lg flex items-center justify-center">
-      <span class="text-white font-bold text-sm">S7</span>
+<div class="bg-[#18232d] border-b border-[#2b3945] px-4 sm:px-6 py-2 flex gap-2 overflow-x-auto">
+  <button
+    (click)="filterByTechnology(Tech.SiemensS7)"
+    class="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-left text-slate-200 transition hover:border-lime-300/40 hover:bg-white/10"
+  >
+    <div class="w-7 h-7 bg-[#26343d] rounded-md flex items-center justify-center">
+      <span class="text-lime-300 font-bold text-xs">S7</span>
     </div>
-    <p class="text-[10px] mt-1">Siemens</p>
+    <span class="text-xs font-medium">Siemens</span>
   </button>
 
-  <button (click)="filterByTechnology(Tech.MitsubishiPlc)" class="text-center">
-    <div class="w-11 h-11 bg-red-500 rounded-lg flex items-center justify-center">
-      <span class="text-white font-bold text-sm">iQ</span>
+  <button
+    (click)="filterByTechnology(Tech.MitsubishiPlc)"
+    class="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-left text-slate-200 transition hover:border-lime-300/40 hover:bg-white/10"
+  >
+    <div class="w-7 h-7 bg-[#26343d] rounded-md flex items-center justify-center">
+      <span class="text-lime-300 font-bold text-xs">iQ</span>
     </div>
-    <p class="text-[10px] mt-1">Mitsubishi</p>
+    <span class="text-xs font-medium">Mitsubishi</span>
   </button>
 
-  <button (click)="filterByTechnology(Tech.AllenBradley)" class="text-center">
-    <div class="w-11 h-11 bg-green-500 rounded-lg flex items-center justify-center">
-      <span class="text-white font-bold text-sm">AB</span>
+  <button
+    (click)="filterByTechnology(Tech.AllenBradley)"
+    class="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-left text-slate-200 transition hover:border-lime-300/40 hover:bg-white/10"
+  >
+    <div class="w-7 h-7 bg-[#26343d] rounded-md flex items-center justify-center">
+      <span class="text-lime-300 font-bold text-xs">AB</span>
     </div>
-    <p class="text-[10px] mt-1">Allen Bradley</p>
+    <span class="text-xs font-medium">Allen Bradley</span>
   </button>
 
-  <button (click)="filterByTechnology(Tech.Ignition)" class="text-center">
-    <div class="w-11 h-11 bg-orange-500 rounded-lg flex items-center justify-center">
-      <span class="text-white font-bold text-sm">SC</span>
+  <button
+    (click)="filterByTechnology(Tech.Ignition)"
+    class="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-left text-slate-200 transition hover:border-lime-300/40 hover:bg-white/10"
+  >
+    <div class="w-7 h-7 bg-[#26343d] rounded-md flex items-center justify-center">
+      <span class="text-orange-300 font-bold text-xs">SC</span>
     </div>
-    <p class="text-[10px] mt-1">SCADA</p>
+    <span class="text-xs font-medium">SCADA</span>
   </button>
 
-  <button (click)="filterByTechnology(Tech.OtherTech)" class="text-center">
-    <div class="w-11 h-11 bg-blue-500 rounded-lg flex items-center justify-center">
-      <span class="text-white font-bold text-sm">SP</span>
+  <button
+    (click)="filterByTechnology(Tech.OtherTech)"
+    class="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-left text-slate-200 transition hover:border-lime-300/40 hover:bg-white/10"
+  >
+    <div class="w-7 h-7 bg-[#26343d] rounded-md flex items-center justify-center">
+      <span class="text-lime-300 font-bold text-xs">SP</span>
     </div>
-    <p class="text-[10px] mt-1">Support</p>
+    <span class="text-xs font-medium">Support</span>
   </button>
 
 </div>

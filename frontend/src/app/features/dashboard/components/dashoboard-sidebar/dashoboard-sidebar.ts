@@ -3,17 +3,17 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideAngularModule,
-  Worm,
   Menu,
   LogOut,
   UserRound,
 } from 'lucide-angular';
+import { BrandLockup } from '../../../../shared/brand-lockup/brand-lockup';
 import { getVisibleMenuItems } from '../../../../shared/config/menu.config';
 
 @Component({
   selector: 'app-dashboard-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, LucideAngularModule],
+  imports: [RouterLink, RouterLinkActive, LucideAngularModule, BrandLockup],
   templateUrl: './dashoboard-sidebar.html'
 })
 export class DashboardSidebar {
@@ -32,7 +32,6 @@ export class DashboardSidebar {
 
   readonly Menu = Menu;
   readonly LogOut = LogOut;
-  readonly Worm = Worm;
   readonly UserRound = UserRound;
 
   constructor() {

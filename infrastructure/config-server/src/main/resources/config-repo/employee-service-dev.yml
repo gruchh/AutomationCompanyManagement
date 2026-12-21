@@ -1,6 +1,13 @@
 server:
   port: 8083
 
+keycloak:
+  admin:
+    base-url: ${KEYCLOAK_ADMIN_BASE_URL:http://localhost:8180}
+    realm: ${KEYCLOAK_REALM:automation-company-management-system}
+    client-id: ${KEYCLOAK_SERVICE_CLIENT_ID:}
+    client-secret: ${KEYCLOAK_SERVICE_CLIENT_SECRET:}
+
 spring:
   application:
     name: employee-service

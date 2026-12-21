@@ -13,11 +13,11 @@ const STATUS_MAP: Record<string, string> = {
 };
 
 const STATUS_BADGE: Record<string, string> = {
-  PLANNING: 'bg-yellow-100 text-yellow-800',
-  IN_PROGRESS: 'bg-blue-100 text-blue-800',
-  ON_HOLD: 'bg-gray-100 text-gray-800',
-  COMPLETED: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-red-100 text-red-800',
+  PLANNING: 'bg-slate-700 text-slate-200',
+  IN_PROGRESS: 'bg-lime-500/15 text-lime-300',
+  ON_HOLD: 'bg-orange-500/15 text-orange-300',
+  COMPLETED: 'bg-emerald-500/15 text-emerald-300',
+  CANCELLED: 'bg-red-500/15 text-red-300',
 };
 
 @Component({
@@ -87,7 +87,8 @@ export class Projects implements OnInit {
   }
 
   getStatusBadge(status?: string): string {
-    return status ? (STATUS_BADGE[status] ?? 'bg-gray-100 text-gray-800') : 'bg-gray-100 text-gray-800';
+    const fallback = 'bg-slate-700 text-slate-200';
+    return status ? (STATUS_BADGE[status] ?? fallback) : fallback;
   }
 
   formatTech(tech?: string[]): string {

@@ -174,6 +174,8 @@ cp .env.example .env
 
 On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`. Edit `.env` and set `SPRING_PROFILES_ACTIVE=prod` for the full Docker Compose stack. Replace the example credentials before exposing the application outside your machine.
 
+For Keycloak user search, create a confidential client in the application realm with service accounts enabled. Grant its service account the `query-users` and `view-users` roles from `realm-management`, then set the client ID and generated secret in `KEYCLOAK_SERVICE_CLIENT_ID` and `KEYCLOAK_SERVICE_CLIENT_SECRET` in `.env`. Do not reuse the Keycloak bootstrap administrator credentials.
+
 ```bash
 docker compose up --build -d
 docker compose ps

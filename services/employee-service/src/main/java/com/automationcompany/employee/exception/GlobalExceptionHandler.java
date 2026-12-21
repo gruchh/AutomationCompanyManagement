@@ -28,6 +28,17 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), req);
     }
 
+    @ExceptionHandler(KeycloakDirectoryUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleKeycloakDirectoryUnavailable(
+            KeycloakDirectoryUnavailableException ex,
+            HttpServletRequest req) {
+        log.error("Keycloak user directory is unavailable", ex);
+        return buildResponse(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "The Keycloak user directory is temporarily unavailable.",
+                req);
+    }
+
     @ExceptionHandler({InvalidEmployeeDataException.class, IllegalArgumentException.class})
     public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException ex, HttpServletRequest req) {
         log.error("Bad request: {}", ex.getMessage());

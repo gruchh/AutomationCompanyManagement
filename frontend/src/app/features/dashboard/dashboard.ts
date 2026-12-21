@@ -29,10 +29,7 @@ export class Dashboard implements OnInit {
   private readonly projectApi = inject(ProjectControllerApi);
 
   readonly user = this.auth.user;
-  readonly isAdmin = [
-    ...(this.keycloak.realmAccess?.roles ?? []),
-    ...Object.values(this.keycloak.resourceAccess ?? {}).flatMap((access) => access.roles ?? []),
-  ].some((role) => role.toLocaleUpperCase() === 'ADMIN');
+  readonly isAdmin = (this.keycloak.realmAccess?.roles ?? []).includes('ADMIN');
   readonly projects = signal<ProjectCardDto[]>([]);
   readonly isLoading = signal(true);
   readonly error = signal<string | null>(null);

@@ -2,13 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs/operators';
-import { EmployeeManagementApi, type EmployeeReadDto } from '../employees/service/generated';
-
-interface EmployeeOption {
-  id: number;
-  name: string;
-  email?: string;
-}
+import { EmployeeManagementApi } from '../employees/service/generated';
+import {
+  EmployeeDirectoryApi,
+  type EmployeeDirectoryEntry,
+  type KeycloakUserOption,
+} from '../employees/service/employee-directory-api.service';
 
 @Component({
   selector: 'app-administration',
@@ -18,13 +17,19 @@ interface EmployeeOption {
 })
 export class Administration implements OnInit {
   private readonly employeeApi = inject(EmployeeManagementApi);
+  private readonly directoryApi = inject(EmployeeDirectoryApi);
 
-  readonly employees = signal<EmployeeOption[]>([]);
+  readonly employees = signal<EmployeeDirectoryEntry[]>([]);
+  readonly keycloakUsers = signal<KeycloakUserOption[]>([]);
   readonly selectedEmployeeId = signal<number | null>(null);
-  readonly keycloakUserId = signal('');
+  readonly selectedKeycloakUserId = signal('');
+  readonly keycloakSearch = signal('');
+  readonly hasSearchedKeycloakUsers = signal(false);
   readonly isLoading = signal(true);
+  readonly isSearching = signal(false);
   readonly isSaving = signal(false);
   readonly loadError = signal<string | null>(null);
+  readonly searchError = signal<string | null>(null);
   readonly linkError = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
@@ -39,17 +44,60 @@ export class Administration implements OnInit {
     }
   }
 
-  onKeycloakUserIdChange(event: Event): void {
+  onKeycloakSearchChange(event: Event): void {
     const target = event.target;
     if (target instanceof HTMLInputElement) {
-      this.keycloakUserId.set(target.value);
+      this.keycloakSearch.set(target.value);
+      this.keycloakUsers.set([]);
+      this.selectedKeycloakUserId.set('');
+      this.searchError.set(null);
+      this.hasSearchedKeycloakUsers.set(false);
     }
+  }
+
+  onKeycloakUserChange(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement) {
+      this.selectedKeycloakUserId.set(target.value);
+    }
+  }
+
+  searchKeycloakUsers(event: Event): void {
+    event.preventDefault();
+    const search = this.keycloakSearch().trim();
+    if (search.length < 2 || this.isSearching()) {
+      return;
+    }
+
+    this.searchError.set(null);
+    this.keycloakUsers.set([]);
+    this.selectedKeycloakUserId.set('');
+    this.hasSearchedKeycloakUsers.set(false);
+    this.isSearching.set(true);
+
+    this.directoryApi
+      .searchKeycloakUsers(search)
+      .pipe(finalize(() => this.isSearching.set(false)))
+      .subscribe({
+        next: (users) => {
+          this.keycloakUsers.set(users);
+          this.hasSearchedKeycloakUsers.set(true);
+        },
+        error: (error: unknown) => {
+          console.error('Error searching Keycloak users:', error);
+          this.searchError.set(
+            error instanceof HttpErrorResponse && error.status === 503
+              ? 'Katalog Keycloak jest chwilowo niedostępny. Spróbuj ponownie później.'
+              : 'Nie udało się wyszukać użytkowników Keycloak.',
+          );
+        },
+      });
   }
 
   linkAccount(event: Event): void {
     event.preventDefault();
     const employeeId = this.selectedEmployeeId();
-    const keycloakUserId = this.keycloakUserId().trim();
+    const keycloakUserId = this.selectedKeycloakUserId();
 
     if (employeeId === null || !keycloakUserId || this.isSaving()) {
       return;
@@ -68,7 +116,8 @@ export class Administration implements OnInit {
       .subscribe({
         next: () => {
           this.selectedEmployeeId.set(null);
-          this.keycloakUserId.set('');
+          this.selectedKeycloakUserId.set('');
+          this.keycloakUsers.set([]);
           this.successMessage.set('Konto Keycloak zostało powiązane z pracownikiem.');
         },
         error: (error: unknown) => {
@@ -86,11 +135,16 @@ export class Administration implements OnInit {
     this.isLoading.set(true);
     this.loadError.set(null);
 
-    this.employeeApi
-      .getAll()
+    this.directoryApi
+      .getEmployees()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: (employees) => this.employees.set(this.toEmployeeOptions(employees)),
+        next: (employees) =>
+          this.employees.set(
+            [...employees].sort((first, second) =>
+              this.employeeName(first).localeCompare(this.employeeName(second), 'pl'),
+            ),
+          ),
         error: (error: unknown) => {
           console.error('Error loading employees for administration:', error);
           this.loadError.set('Nie udało się pobrać listy pracowników.');
@@ -98,16 +152,10 @@ export class Administration implements OnInit {
       });
   }
 
-  private toEmployeeOptions(employees: EmployeeReadDto[]): EmployeeOption[] {
-    return employees
-      .filter((employee): employee is EmployeeReadDto & { id: number } => employee.id !== undefined)
-      .map((employee) => ({
-        id: employee.id,
-        name:
-          [employee.firstName, employee.lastName].filter(Boolean).join(' ') ||
-          `Pracownik #${employee.id}`,
-        email: employee.email,
-      }))
-      .sort((first, second) => first.name.localeCompare(second.name, 'pl'));
+  employeeName(employee: EmployeeDirectoryEntry): string {
+    return (
+      [employee.firstName, employee.lastName].filter(Boolean).join(' ') ||
+      `Pracownik #${employee.id}`
+    );
   }
 }

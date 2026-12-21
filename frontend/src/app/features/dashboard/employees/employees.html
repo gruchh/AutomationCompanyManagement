@@ -1,56 +1,56 @@
-<div class="h-full flex flex-col bg-gray-50 overflow-hidden">
-  <div class="flex-shrink-0 p-6 pb-0">
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl font-semibold text-gray-900">Pracownicy</h1>
+<div class="h-full flex flex-col bg-[#0f172a] text-slate-100 overflow-hidden">
+  <div class="flex-shrink-0 p-5 pb-0 md:p-8 md:pb-0">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+      <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Pracownicy</h1>
       <button
         (click)="addNewEmployee()"
-        class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 flex items-center gap-2"
+        class="px-4 py-2.5 bg-lime-400 text-[#111820] rounded-xl text-sm font-semibold hover:bg-lime-300 transition-colors flex items-center gap-2"
       >
         <lucide-icon [img]="PlusIcon" class="w-4 h-4"></lucide-icon>
         Dodaj nowego pracownika
       </button>
     </div>
-    <div class="grid grid-cols-4 gap-4 mb-6">
-      <div class="bg-white p-5 rounded-lg border border-gray-200">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-lg">
         <div class="flex items-center gap-2 mb-3">
-          <lucide-icon [img]="UsersIcon" class="w-5 h-5 text-indigo-600"></lucide-icon>
-          <span class="text-sm text-gray-600">Wszyscy pracownicy</span>
+          <lucide-icon [img]="UsersIcon" class="w-5 h-5 text-lime-300"></lucide-icon>
+          <span class="text-sm text-slate-400">Wszyscy pracownicy</span>
         </div>
-        <div class="text-3xl font-semibold text-gray-900 mb-2">{{ stats().totalEmployees }}</div>
-        <div class="text-sm text-green-600">
+        <div class="text-3xl font-semibold text-white mb-2">{{ stats().totalEmployees }}</div>
+        <div class="text-sm text-emerald-300">
           +{{ stats().changeFromLastMonth }} od ostatniego roku
         </div>
       </div>
-      <div class="bg-white p-5 rounded-lg border border-gray-200">
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-lg">
         <div class="flex items-center gap-2 mb-3">
-          <lucide-icon [img]="UserPlusIcon" class="w-5 h-5 text-indigo-600"></lucide-icon>
-          <span class="text-sm text-gray-600">Nowi w tym miesiącu</span>
+          <lucide-icon [img]="UserPlusIcon" class="w-5 h-5 text-lime-300"></lucide-icon>
+          <span class="text-sm text-slate-400">Nowi w tym miesiącu</span>
         </div>
-        <div class="text-3xl font-semibold text-gray-900 mb-2">{{ stats().newHires }}</div>
-        <div class="text-sm text-green-600">+{{ stats().newHiresChange }} od ostatniego roku</div>
+        <div class="text-3xl font-semibold text-white mb-2">{{ stats().newHires }}</div>
+        <div class="text-sm text-emerald-300">+{{ stats().newHiresChange }} od ostatniego roku</div>
       </div>
-      <div class="bg-white p-5 rounded-lg border border-gray-200">
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-lg">
         <div class="flex items-center gap-2 mb-3">
-          <lucide-icon [img]="CalendarIcon" class="w-5 h-5 text-indigo-600"></lucide-icon>
-          <span class="text-sm text-gray-600">Średni staż (lata)</span>
+          <lucide-icon [img]="CalendarIcon" class="w-5 h-5 text-lime-300"></lucide-icon>
+          <span class="text-sm text-slate-400">Średni staż (lata)</span>
         </div>
-        <div class="text-3xl font-semibold text-gray-900 mb-2">{{ stats().averageTenure }}</div>
-        <div class="text-sm text-green-600">+{{ stats().tenureChange }}% od ostatniego roku</div>
+        <div class="text-3xl font-semibold text-white mb-2">{{ stats().averageTenure }}</div>
+        <div class="text-sm text-emerald-300">+{{ stats().tenureChange }}% od ostatniego roku</div>
       </div>
-      <div class="bg-white p-5 rounded-lg border border-gray-200">
+      <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-lg">
         <div class="flex items-center gap-2 mb-3">
-          <lucide-icon [img]="BuildingIcon" class="w-5 h-5 text-indigo-600"></lucide-icon>
-          <span class="text-sm text-gray-600">Aktywne działy</span>
+          <lucide-icon [img]="BuildingIcon" class="w-5 h-5 text-lime-300"></lucide-icon>
+          <span class="text-sm text-slate-400">Aktywne działy</span>
         </div>
-        <div class="text-3xl font-semibold text-gray-900 mb-2">{{ stats().activeDepartments }}</div>
-        <div class="text-sm text-red-600">{{ stats().departmentsChange }} od ostatniego roku</div>
+        <div class="text-3xl font-semibold text-white mb-2">{{ stats().activeDepartments }}</div>
+        <div class="text-sm text-red-300">{{ stats().departmentsChange }} od ostatniego roku</div>
       </div>
     </div>
   </div>
-  <div class="flex-1 min-h-0 px-6 pb-6">
-    <div class="h-full flex flex-col bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div class="flex-shrink-0 flex justify-between items-center p-4 border-b border-gray-200">
-        <div class="flex items-center gap-2 text-sm text-gray-700">
+  <div class="flex-1 min-h-0 px-5 pb-5 md:px-8 md:pb-8">
+    <div class="h-full flex flex-col bg-slate-800 rounded-2xl border border-slate-700 shadow-lg overflow-hidden">
+      <div class="flex-shrink-0 flex justify-between items-center p-4 border-b border-slate-700">
+        <div class="flex items-center gap-2 text-sm text-slate-300">
           <lucide-icon [img]="UsersIcon" class="w-4 h-4"></lucide-icon>
           <span
             >Liczba pracowników: <strong>{{ employees().length }}</strong></span
@@ -63,93 +63,96 @@
           <div
             class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mb-3"
           ></div>
-          <p class="text-gray-500">Ładowanie pracowników...</p>
+          <p class="text-slate-400">Ładowanie pracowników...</p>
         </div>
       </div>
       } @else {
-      <div class="flex-1 overflow-y-auto">
-        <table class="w-full">
-          <thead class="bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
+      <div class="flex-1 overflow-auto">
+        <table class="w-full min-w-[900px]">
+          <thead class="bg-[#111820] border-b border-slate-700 sticky top-0 z-10">
             <tr>
               <th class="w-10 px-4 py-3"></th>
               <th
-                class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider"
               >
                 Imię i nazwisko
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider"
               >
                 Wydział
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider"
               >
                 Stanowisko
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider"
               >
                 Typ umowy
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider"
               >
                 Status
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider"
               >
                 Data zatrudnienia
               </th>
               <th
-                class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                class="px-4 py-3 text-left text-xs font-semibold text-slate-400 uppercase tracking-wider"
               >
                 Akcje
               </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-200 bg-white">
+          <tbody class="divide-y divide-slate-700 bg-slate-800">
             @for (employee of employees(); track employee.id) {
-            <tr [class.bg-blue-50]="employee.selected" class="hover:bg-gray-50 transition-colors">
+            <tr
+              [class.bg-lime-500/10]="employee.selected"
+              class="hover:bg-slate-700/40 transition-colors"
+            >
               <td class="px-4 py-3">
                 <input
                   type="checkbox"
                   [checked]="employee.selected"
                   (change)="toggleEmployee(employee)"
-                  class="w-4 h-4 text-indigo-600 rounded cursor-pointer"
+                  class="w-4 h-4 accent-lime-400 rounded cursor-pointer"
                 />
               </td>
               <td class="px-4 py-3">
                 <div class="flex items-center gap-3">
                   <div
-                    class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-sm font-semibold"
+                    class="w-9 h-9 rounded-full border border-lime-300/20 bg-lime-300/10 flex items-center justify-center text-lime-200 text-sm font-semibold"
                   >
                     {{ getInitials(employee) }}
                   </div>
                   <div class="flex flex-col">
-                    <span class="text-sm font-medium text-gray-900"
+                    <span class="text-sm font-medium text-white"
                       >{{ employee.firstName }} {{ employee.lastName }}</span
                     >
-                    <span class="text-xs text-gray-500">{{ employee.email }}</span>
+                    <span class="text-xs text-slate-400">{{ employee.email }}</span>
                   </div>
                 </div>
               </td>
-              <td class="px-4 py-3 text-sm text-gray-700">
+              <td class="px-4 py-3 text-sm text-slate-300">
                 {{ formatDepartment(employee.department) }}
               </td>
-              <td class="px-4 py-3 text-sm text-gray-700">
+              <td class="px-4 py-3 text-sm text-slate-300">
                 {{ formatPositionLevel(employee.positionLevel) }}
               </td>
-              <td class="px-4 py-3 text-sm text-gray-700">
+              <td class="px-4 py-3 text-sm text-slate-300">
                 {{ formatEmploymentType(employee.employmentType) }}
               </td>
               <td class="px-4 py-3">
                 <span
                   [ngClass]="{
-                    'bg-green-100 text-green-800': employee.status === 'ACTIVE',
-                    'bg-orange-100 text-orange-800': employee.status === 'ON_LEAVE',
-                    'bg-red-100 text-red-800':
+                    'bg-emerald-500/15 text-emerald-300': employee.status === 'ACTIVE',
+                    'bg-orange-500/15 text-orange-300': employee.status === 'ON_LEAVE',
+                    'bg-red-500/15 text-red-300':
                       employee.status === 'SUSPENDED' || employee.status === 'TERMINATED'
                   }"
                   class="inline-block px-3 py-1 rounded-full text-xs font-medium"
@@ -157,11 +160,11 @@
                   {{ formatStatus(employee.status) }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-sm text-gray-700">{{ employee.hireDate }}</td>
+              <td class="px-4 py-3 text-sm text-slate-300">{{ employee.hireDate }}</td>
               <td class="px-4 py-3 relative">
                 <button
                   (click)="toggleMenu(employee.id, $event)"
-                  class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded p-1 text-xl"
+                  class="text-slate-400 hover:text-white hover:bg-slate-700 rounded p-1 text-xl transition-colors"
                 >
                   ⋮
                 </button>
@@ -169,32 +172,32 @@
                 @if (openMenuId() === employee.id) {
                 <div
                   (click)="$event.stopPropagation()"
-                  class="absolute right-0 mt-1 w-56 bg-white rounded-lg shadow-lg border border-gray-200 z-50"
+                  class="absolute right-0 mt-1 w-56 bg-[#111820] rounded-xl shadow-lg border border-slate-700 z-50"
                 >
                   <button
                     (click)="viewProfile(employee)"
-                    class="w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3 border-b border-gray-100"
+                    class="w-full px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5 flex items-center gap-3 border-b border-slate-700 transition-colors"
                   >
                     <lucide-icon [img]="EyeIcon" class="w-4 h-4"></lucide-icon>
                     <span>Zobacz profil</span>
                   </button>
                   <button
                     (click)="editDetails(employee)"
-                    class="w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3 border-b border-gray-100"
+                    class="w-full px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5 flex items-center gap-3 border-b border-slate-700 transition-colors"
                   >
                     <lucide-icon [img]="EditIcon" class="w-4 h-4"></lucide-icon>
                     <span>Edytuj dane</span>
                   </button>
                   <button
                     (click)="viewPerformance(employee)"
-                    class="w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3 border-b border-gray-100"
+                    class="w-full px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/5 flex items-center gap-3 border-b border-slate-700 transition-colors"
                   >
                     <lucide-icon [img]="TrendingUpIcon" class="w-4 h-4"></lucide-icon>
                     <span>Zobacz wydajność</span>
                   </button>
                   <button
                     (click)="deleteEmployee(employee)"
-                    class="w-full px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-3"
+                    class="w-full px-4 py-3 text-left text-sm text-red-300 hover:bg-red-500/10 flex items-center gap-3 transition-colors"
                   >
                     <lucide-icon [img]="Trash2Icon" class="w-4 h-4"></lucide-icon>
                     <span>Usuń pracownika</span>

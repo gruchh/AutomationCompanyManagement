@@ -3,10 +3,13 @@ package com.automationcompany.employee.controller;
 import com.automationcompany.commondomain.dto.EmployeeSimpleDto;
 import com.automationcompany.commondomain.dto.EmployeeReadDto;
 import com.automationcompany.employee.model.dto.EmployeeCreateDto;
+import com.automationcompany.employee.model.dto.EmployeeDirectoryDto;
 import com.automationcompany.employee.model.dto.EmployeeUpdateDto;
+import com.automationcompany.employee.model.dto.KeycloakUserOptionDto;
 import com.automationcompany.employee.model.dto.KeycloakAccountLinkDto;
 import com.automationcompany.employee.model.dto.SendMessageDto;
 import com.automationcompany.employee.service.EmployeeService;
+import com.automationcompany.employee.service.KeycloakUserDirectoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +31,7 @@ import java.util.Map;
 public class EmployeeController {
 
     private final EmployeeService employeeService;
+    private final KeycloakUserDirectoryService keycloakUserDirectoryService;
 
     @PostMapping
     @Operation(summary = "Create new employee", description = "Creates a new employee record")
@@ -41,6 +45,19 @@ public class EmployeeController {
     public ResponseEntity<List<EmployeeReadDto>> getAll() {
         List<EmployeeReadDto> employees = employeeService.findAll();
         return ResponseEntity.ok(employees);
+    }
+
+    @GetMapping("/directory")
+    @Operation(summary = "Get minimal employee details for the authenticated directory")
+    public ResponseEntity<List<EmployeeDirectoryDto>> getDirectory() {
+        return ResponseEntity.ok(employeeService.findDirectory());
+    }
+
+    @GetMapping("/keycloak-users")
+    @Operation(summary = "Search Keycloak users for account linking")
+    public ResponseEntity<List<KeycloakUserOptionDto>> searchKeycloakUsers(
+            @RequestParam String search) {
+        return ResponseEntity.ok(keycloakUserDirectoryService.searchUsers(search));
     }
 
     @GetMapping("/{id}")

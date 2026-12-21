@@ -21,8 +21,8 @@
       <div class="mb-6">
         <h2 class="text-lg font-semibold text-white">Powiąż konto Keycloak</h2>
         <p class="mt-2 max-w-3xl text-sm text-slate-400">
-          Wybierz pracownika i podaj identyfikator użytkownika (sub) z Keycloak. Użyj trwałego
-          identyfikatora, nie nazwy użytkownika ani adresu e-mail.
+          Wybierz pracownika, a następnie wyszukaj i wybierz konto Keycloak. Identyfikator konta
+          zostanie pobrany bezpośrednio przez backend.
         </p>
       </div>
 
@@ -52,26 +52,61 @@
               <option value="">Wybierz pracownika</option>
               @for (employee of employees(); track employee.id) {
                 <option [value]="employee.id">
-                  {{ employee.name }}{{ employee.email ? ' — ' + employee.email : '' }}
+                  {{ employeeName(employee) }}{{ employee.email ? ' — ' + employee.email : '' }}
                 </option>
               }
             </select>
           </div>
 
-          <div>
-            <label for="keycloak-user-id" class="block text-sm font-medium text-slate-200">
-              Identyfikator konta Keycloak (sub)
+          <div class="space-y-3">
+            <label for="keycloak-search" class="block text-sm font-medium text-slate-200">
+              Wyszukaj konto Keycloak
             </label>
             <input
-              id="keycloak-user-id"
-              type="text"
-              required
+              id="keycloak-search"
+              type="search"
               autocomplete="off"
-              [value]="keycloakUserId()"
-              (input)="onKeycloakUserIdChange($event)"
+              minlength="2"
+              [value]="keycloakSearch()"
+              (input)="onKeycloakSearchChange($event)"
               class="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/20"
-              placeholder="Wklej identyfikator użytkownika"
+              placeholder="Wpisz nazwę, imię, nazwisko lub e-mail (min. 2 znaki)"
             />
+            <button
+              type="button"
+              [disabled]="keycloakSearch().trim().length < 2 || isSearching()"
+              (click)="searchKeycloakUsers($event)"
+              class="rounded-lg border border-slate-600 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ isSearching() ? 'Wyszukiwanie...' : 'Szukaj użytkowników' }}
+            </button>
+            @if (searchError()) {
+              <p class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200" role="alert">
+                {{ searchError() }}
+              </p>
+            }
+            @if (keycloakUsers().length > 0) {
+              <label for="keycloak-user" class="block text-sm font-medium text-slate-200">
+                Konto użytkownika
+              </label>
+              <select
+                id="keycloak-user"
+                required
+                [value]="selectedKeycloakUserId()"
+                (change)="onKeycloakUserChange($event)"
+                class="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/20"
+              >
+                <option value="">Wybierz konto</option>
+                @for (user of keycloakUsers(); track user.id) {
+                  <option [value]="user.id">
+                    {{ user.username }}{{ user.firstName || user.lastName ? ' — ' : '' }}{{ user.firstName }}
+                    {{ user.lastName }}{{ user.email ? ' (' + user.email + ')' : '' }}
+                  </option>
+                }
+              </select>
+            } @else if (hasSearchedKeycloakUsers() && !searchError()) {
+              <p class="text-sm text-slate-400">Brak wyników. Zmień zapytanie i spróbuj ponownie.</p>
+            }
           </div>
 
           @if (linkError()) {
@@ -87,7 +122,7 @@
 
           <button
             type="submit"
-            [disabled]="selectedEmployeeId() === null || !keycloakUserId().trim() || isSaving()"
+            [disabled]="selectedEmployeeId() === null || !selectedKeycloakUserId() || isSaving()"
             class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {{ isSaving() ? 'Zapisywanie...' : 'Powiąż konto' }}

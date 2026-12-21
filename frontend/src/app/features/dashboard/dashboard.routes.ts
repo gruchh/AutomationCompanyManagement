@@ -14,6 +14,8 @@ export const DASHBOARD_ROUTES: Routes = [
   {
     path: 'employees',
     component: Employees,
+    canActivate: [canActivateAuthRole],
+    data: { role: 'ADMIN' },
   },
   {
     path: 'projects',

@@ -1,9 +1,9 @@
 <main class="h-full overflow-y-auto p-5 text-slate-100 md:p-8">
   <header
-    class="mb-7 flex flex-col gap-5 rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-6 shadow-lg sm:flex-row sm:items-center sm:justify-between md:p-8"
+    class="mb-7 flex flex-col gap-5 rounded-2xl border border-slate-700 bg-[#111820] p-6 shadow-lg sm:flex-row sm:items-center sm:justify-between md:p-8"
   >
     <div>
-      <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300">
+      <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-lime-300">
         Centrum zarządzania
       </p>
       <h1 class="text-2xl font-bold tracking-tight text-white md:text-3xl">
@@ -25,7 +25,7 @@
     </div>
 
     <div
-      class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-indigo-400/30 bg-indigo-500/15 text-lg font-bold text-indigo-200"
+      class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-lime-300/30 bg-lime-300/10 text-lg font-bold text-lime-200"
       aria-label="Inicjały użytkownika"
       role="img"
     >
@@ -52,7 +52,7 @@
       <article class="rounded-2xl border border-slate-700 bg-slate-800 p-5 shadow-lg">
         <div class="flex items-center justify-between">
           <p class="text-sm font-medium text-slate-400">Moje projekty</p>
-          <span class="rounded-xl bg-indigo-500/15 p-2 text-indigo-300">
+          <span class="rounded-xl bg-lime-300/10 p-2 text-lime-300">
             <lucide-icon [img]="BriefcaseIcon" class="h-5 w-5"></lucide-icon>
           </span>
         </div>
@@ -63,11 +63,11 @@
       <article class="rounded-2xl border border-slate-700 bg-slate-800 p-5 shadow-lg">
         <div class="flex items-center justify-between">
           <p class="text-sm font-medium text-slate-400">W trakcie</p>
-          <span class="rounded-xl bg-sky-500/15 p-2 text-sky-300">
+          <span class="rounded-xl bg-lime-300/10 p-2 text-lime-300">
             <lucide-icon [img]="ClockIcon" class="h-5 w-5"></lucide-icon>
           </span>
         </div>
-        <p class="mt-4 text-3xl font-bold text-sky-300">{{ stats().inProgress }}</p>
+        <p class="mt-4 text-3xl font-bold text-lime-300">{{ stats().inProgress }}</p>
         <p class="mt-1 text-xs text-slate-500">Projekty aktywnie realizowane</p>
       </article>
 
@@ -91,7 +91,7 @@
         </div>
         <a
           routerLink="/dashboard/projects"
-          class="rounded-lg border border-slate-600 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-indigo-400 hover:text-white"
+          class="rounded-lg border border-slate-600 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-lime-300 hover:text-white"
         >
           Zobacz wszystkie
         </a>

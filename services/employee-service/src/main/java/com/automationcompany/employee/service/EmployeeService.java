@@ -9,6 +9,7 @@ import com.automationcompany.employee.mapper.EmployeeMapper;
 import com.automationcompany.employee.mapper.NotificationMapper;
 import com.automationcompany.employee.model.Employee;
 import com.automationcompany.employee.model.dto.EmployeeCreateDto;
+import com.automationcompany.employee.model.dto.EmployeeDirectoryDto;
 import com.automationcompany.employee.model.dto.EmployeeUpdateDto;
 import com.automationcompany.employee.model.dto.SendMessageDto;
 import com.automationcompany.employee.repository.EmployeeRepository;
@@ -70,6 +71,18 @@ public class EmployeeService {
                 .stream()
                 .map(employeeMapper::toReadDTO)
                 .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmployeeDirectoryDto> findDirectory() {
+        return employeeRepository.findAll()
+                .stream()
+                .map(employee -> new EmployeeDirectoryDto(
+                        employee.getId(),
+                        employee.getFirstName(),
+                        employee.getLastName(),
+                        employee.getEmail()))
+                .toList();
     }
 
     @Transactional(readOnly = true)

@@ -17,7 +17,7 @@ export interface MenuItem {
 
 export const MENU_ITEMS: MenuItem[] = [
   { icon: LayoutDashboard, label: 'Dashboard', route: '/dashboard' },
-  { icon: Inbox, label: 'Pracownicy', route: '/dashboard/employees' },
+  { icon: Inbox, label: 'Pracownicy', route: '/dashboard/employees', requiredRole: 'ADMIN' },
   { icon: Calendar, label: 'Projekty', route: '/dashboard/projects' },
   { icon: MessageCircle, label: 'Wiadomości', route: '/dashboard/messages' },
   {
@@ -33,8 +33,7 @@ export function getVisibleMenuItems(user: User | null): MenuItem[] {
     const requiredRole = item.requiredRole;
     return (
       !requiredRole ||
-      user?.realmRoles?.includes(requiredRole) === true ||
-      user?.resourceRoles?.some((resource) => resource.roles.includes(requiredRole)) === true
+      user?.realmRoles?.includes(requiredRole) === true
     );
   });
 }

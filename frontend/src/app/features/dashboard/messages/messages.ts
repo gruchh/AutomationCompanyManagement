@@ -11,7 +11,10 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { UserMessage } from '../notifications/service/generated/model/userMessage';
 import { MessageService } from './service/message.service';
-import { EmployeeManagementApi, EmployeeSimpleDto } from '../employees/service/generated';
+import {
+  EmployeeDirectoryApi,
+  EmployeeDirectoryEntry,
+} from '../employees/service/employee-directory-api.service';
 
 @Component({
   selector: 'app-messages',
@@ -23,7 +26,7 @@ export class Messages implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   notifications = signal<UserMessage[]>([]);
-  employees = signal<EmployeeSimpleDto[]>([]);
+  employees = signal<EmployeeDirectoryEntry[]>([]);
   filter = signal<'all' | 'unread' | 'system' | 'users'>('all');
   searchQuery = signal<string>('');
 
@@ -31,7 +34,7 @@ export class Messages implements OnInit, OnDestroy {
   composeForm!: FormGroup;
 
   private fb = inject(FormBuilder);
-  private employeeApi = inject(EmployeeManagementApi);
+  private employeeDirectoryApi = inject(EmployeeDirectoryApi);
   messageService = inject(MessageService);
 
   categories = Object.values(UserMessage.CategoryEnum);
@@ -123,8 +126,8 @@ export class Messages implements OnInit, OnDestroy {
   }
 
   loadEmployees(): void {
-    this.employeeApi
-      .getAll()
+    this.employeeDirectoryApi
+      .getEmployees()
       .pipe(takeUntil(this.destroy$))
       .subscribe((emps) => {
         this.employees.set(emps);

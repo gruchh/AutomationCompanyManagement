@@ -28,4 +28,11 @@ export const DASHBOARD_ROUTES: Routes = [
     component: Profile,
     canActivate: [canActivateAuthRole],
   },
+  {
+    path: 'administration',
+    loadComponent: () =>
+      import('./administration/administration').then((m) => m.Administration),
+    canActivate: [canActivateAuthRole],
+    data: { role: 'ADMIN' },
+  },
 ];

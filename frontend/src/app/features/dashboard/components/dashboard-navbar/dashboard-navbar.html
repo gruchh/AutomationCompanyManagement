@@ -14,7 +14,7 @@
     class="absolute right-4 top-16 bg-[#1e293b] text-gray-200 shadow-lg border border-gray-700 rounded-lg w-48 z-50"
   >
     <div class="flex flex-col gap-2 p-3">
-      @for (item of menuItems; track item.route) {
+      @for (item of menuItems(); track item.route) {
       <a
         [routerLink]="item.route"
         class="flex items-center gap-3 p-2 rounded hover:bg-[#334155] hover:text-white transition"

@@ -1,6 +1,6 @@
 import { AuthService } from './../../../../core/services/auth.service';
-import { Component, effect, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, effect, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideAngularModule,
   Worm,
@@ -8,7 +8,7 @@ import {
   LogOut,
   UserRound,
 } from 'lucide-angular';
-import { MENU_ITEMS } from '../../../../shared/config/menu.config';
+import { getVisibleMenuItems } from '../../../../shared/config/menu.config';
 
 @Component({
   selector: 'app-dashboard-sidebar',
@@ -18,8 +18,8 @@ import { MENU_ITEMS } from '../../../../shared/config/menu.config';
 })
 export class DashboardSidebar {
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
   readonly user = this.auth.user;
+  readonly menuItems = computed(() => getVisibleMenuItems(this.auth.user()));
   isMobileMenuOpen = false;
 
   toggleMobileMenu() {
@@ -29,8 +29,6 @@ export class DashboardSidebar {
   logout() {
     this.auth.logout();
   }
-
-  menuItems = MENU_ITEMS;
 
   readonly Menu = Menu;
   readonly LogOut = LogOut;

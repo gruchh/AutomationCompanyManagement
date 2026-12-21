@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import Keycloak from 'keycloak-js';
 import { User } from '../../core/models/user';
 import { AuthService } from '../../core/services/auth.service';
-import { LucideAngularModule, ArrowLeft, ExternalLink, ShieldCheck, UserRound } from 'lucide-angular';
+import { LucideAngularModule, ArrowLeft, ShieldCheck, UserRound } from 'lucide-angular';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -19,11 +19,7 @@ export class Profile {
   readonly user = signal<User | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
-  readonly attributeEntries = computed(() => Object.entries(this.user()?.attributes ?? {}));
-  readonly claimEntries = computed(() => Object.entries(this.user()?.claims ?? {}));
-
   readonly ArrowLeft = ArrowLeft;
-  readonly ExternalLink = ExternalLink;
   readonly ShieldCheck = ShieldCheck;
   readonly UserRound = UserRound;
 
@@ -46,32 +42,10 @@ export class Profile {
     }
   }
 
-  formatTimestamp(timestamp: number | undefined): string {
-    if (!timestamp) {
+  formatBoolean(value: boolean | undefined): string {
+    if (value === undefined) {
       return 'Brak danych';
     }
-
-    return new Date(timestamp * 1000).toLocaleString('pl-PL');
-  }
-
-  formatMilliseconds(timestamp: number | undefined): string {
-    if (!timestamp) {
-      return 'Brak danych';
-    }
-
-    return new Date(timestamp).toLocaleString('pl-PL');
-  }
-
-  formatValue(value: unknown): string {
-    if (value === undefined || value === null || value === '') {
-      return 'Brak danych';
-    }
-    if (typeof value === 'boolean') {
-      return value ? 'Tak' : 'Nie';
-    }
-    if (typeof value === 'object') {
-      return JSON.stringify(value);
-    }
-    return String(value);
+    return value ? 'Tak' : 'Nie';
   }
 }

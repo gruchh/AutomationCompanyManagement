@@ -1,0 +1,99 @@
+<main class="h-full overflow-y-auto p-5 text-slate-100 md:p-8">
+  <div class="mx-auto max-w-5xl space-y-6">
+    <header>
+      <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300">
+        Panel administratora
+      </p>
+      <h1 class="text-2xl font-bold tracking-tight text-white md:text-3xl">Administracja</h1>
+    </header>
+
+    <nav class="border-b border-slate-700" aria-label="Zakładki administracji">
+      <a
+        routerLink="/dashboard/administration"
+        aria-current="page"
+        class="inline-flex border-b-2 border-indigo-400 px-1 py-3 text-sm font-medium text-indigo-200"
+      >
+        Powiązanie konta z pracownikiem
+      </a>
+    </nav>
+
+    <section class="rounded-2xl border border-slate-700 bg-slate-800 p-5 shadow-lg md:p-7">
+      <div class="mb-6">
+        <h2 class="text-lg font-semibold text-white">Powiąż konto Keycloak</h2>
+        <p class="mt-2 max-w-3xl text-sm text-slate-400">
+          Wybierz pracownika i podaj identyfikator użytkownika (sub) z Keycloak. Użyj trwałego
+          identyfikatora, nie nazwy użytkownika ani adresu e-mail.
+        </p>
+      </div>
+
+      @if (loadError()) {
+        <p class="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200" role="alert">
+          {{ loadError() }}
+        </p>
+      } @else if (isLoading()) {
+        <p class="mb-5 text-sm text-slate-400" role="status">Ładowanie pracowników...</p>
+      } @else if (employees().length === 0) {
+        <p class="mb-5 rounded-lg border border-slate-700 bg-slate-900 p-4 text-sm text-slate-300">
+          Brak pracowników do przypisania.
+        </p>
+      } @else {
+        <form class="max-w-2xl space-y-5" (submit)="linkAccount($event)">
+          <div>
+            <label for="employee" class="block text-sm font-medium text-slate-200">
+              Pracownik
+            </label>
+            <select
+              id="employee"
+              required
+              [value]="selectedEmployeeId() ?? ''"
+              (change)="onEmployeeChange($event)"
+              class="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/20"
+            >
+              <option value="">Wybierz pracownika</option>
+              @for (employee of employees(); track employee.id) {
+                <option [value]="employee.id">
+                  {{ employee.name }}{{ employee.email ? ' — ' + employee.email : '' }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label for="keycloak-user-id" class="block text-sm font-medium text-slate-200">
+              Identyfikator konta Keycloak (sub)
+            </label>
+            <input
+              id="keycloak-user-id"
+              type="text"
+              required
+              autocomplete="off"
+              [value]="keycloakUserId()"
+              (input)="onKeycloakUserIdChange($event)"
+              class="mt-2 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/20"
+              placeholder="Wklej identyfikator użytkownika"
+            />
+          </div>
+
+          @if (linkError()) {
+            <p class="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200" role="alert">
+              {{ linkError() }}
+            </p>
+          }
+          @if (successMessage()) {
+            <p class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200" role="status">
+              {{ successMessage() }}
+            </p>
+          }
+
+          <button
+            type="submit"
+            [disabled]="selectedEmployeeId() === null || !keycloakUserId().trim() || isSaving()"
+            class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ isSaving() ? 'Zapisywanie...' : 'Powiąż konto' }}
+          </button>
+        </form>
+      }
+    </section>
+  </div>
+</main>

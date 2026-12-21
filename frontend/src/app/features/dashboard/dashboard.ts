@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import Keycloak from 'keycloak-js';
 import { firstValueFrom } from 'rxjs';
 import { Briefcase, CheckCircle, Clock, LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../core/services/auth.service';
-import { EmployeeManagementApi } from './employees/service/generated';
+import { EmployeeManagementApi, EmployeeSimpleDto } from './employees/service/generated';
 import { ProjectCardDto, ProjectControllerApi, ProjectFilterDto } from './projects/service/generated';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -23,10 +24,15 @@ const STATUS_LABELS: Record<string, string> = {
 })
 export class Dashboard implements OnInit {
   private readonly auth = inject(AuthService);
+  private readonly keycloak = inject(Keycloak);
   private readonly employeeApi = inject(EmployeeManagementApi);
   private readonly projectApi = inject(ProjectControllerApi);
 
   readonly user = this.auth.user;
+  readonly isAdmin = [
+    ...(this.keycloak.realmAccess?.roles ?? []),
+    ...Object.values(this.keycloak.resourceAccess ?? {}).flatMap((access) => access.roles ?? []),
+  ].some((role) => role.toLocaleUpperCase() === 'ADMIN');
   readonly projects = signal<ProjectCardDto[]>([]);
   readonly isLoading = signal(true);
   readonly error = signal<string | null>(null);
@@ -60,7 +66,32 @@ export class Dashboard implements OnInit {
         await this.auth.loadUserProfile();
       }
 
-      const employee = await firstValueFrom(this.employeeApi.getCurrentEmployee());
+      if (this.isAdmin) {
+        const projects = await firstValueFrom(
+          this.projectApi.searchProjectCards({
+            projectFilterDto: {
+              sortBy: ProjectFilterDto.SortByEnum.StartDate,
+              sortDirection: ProjectFilterDto.SortDirectionEnum.Desc,
+            },
+          }),
+        );
+        this.setProjects(projects);
+        return;
+      }
+
+      let employee: EmployeeSimpleDto;
+      try {
+        employee = await firstValueFrom(this.employeeApi.getCurrentEmployee());
+      } catch (error) {
+        if (error instanceof HttpErrorResponse && error.status === 404) {
+          this.error.set(
+            'Twoje konto Keycloak nie jest powiązane z pracownikiem. Poproś administratora o przypisanie konta.',
+          );
+          return;
+        }
+        throw error;
+      }
+
       if (employee?.id === undefined) {
         this.error.set('Nie znaleziono profilu pracownika powiązanego z Twoim kontem Keycloak.');
         return;
@@ -86,18 +117,10 @@ export class Dashboard implements OnInit {
           }),
         ),
       ]);
-      const projects = [...assignedProjects, ...managedProjects];
-      const uniqueProjects = Array.from(
-        new Map(projects.map((project) => [project.id, project])).values(),
-      ).sort((first, second) => (second.startDate ?? '').localeCompare(first.startDate ?? ''));
-      this.projects.set(uniqueProjects);
+      this.setProjects([...assignedProjects, ...managedProjects]);
     } catch (error) {
       console.error('Load dashboard data error', error);
-      this.error.set(
-        error instanceof HttpErrorResponse && error.status === 404
-          ? 'Twoje konto Keycloak nie jest powiązane z pracownikiem. Poproś administratora o przypisanie konta.'
-          : 'Nie udało się załadować podsumowania. Spróbuj ponownie później.',
-      );
+      this.error.set('Nie udało się załadować podsumowania. Spróbuj ponownie później.');
     } finally {
       this.isLoading.set(false);
     }
@@ -105,5 +128,12 @@ export class Dashboard implements OnInit {
 
   statusLabel(status?: string): string {
     return status ? (STATUS_LABELS[status] ?? status) : 'Brak statusu';
+  }
+
+  private setProjects(projects: ProjectCardDto[]): void {
+    const uniqueProjects = Array.from(
+      new Map(projects.map((project) => [project.id, project])).values(),
+    ).sort((first, second) => (second.startDate ?? '').localeCompare(first.startDate ?? ''));
+    this.projects.set(uniqueProjects);
   }
 }

@@ -25,6 +25,14 @@ export class AuthService {
   async loadUserProfile() {
     if (this.keycloak.authenticated) {
       const profile = await this.keycloak.loadUserProfile();
+      const token = this.keycloak.tokenParsed;
+      const resourceRoles = Object.entries(this.keycloak.resourceAccess ?? {}).map(
+        ([clientId, access]) => ({
+          clientId,
+          roles: access.roles ?? [],
+        }),
+      );
+
       this.user.set({
         name:
           [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') ||
@@ -32,6 +40,26 @@ export class AuthService {
           '',
         email: profile?.email,
         username: profile?.username,
+        id: profile?.id,
+        firstName: profile?.firstName,
+        lastName: profile?.lastName,
+        enabled: profile?.enabled,
+        emailVerified: profile?.emailVerified,
+        totp: profile?.totp,
+        createdTimestamp: profile?.createdTimestamp,
+        attributes: profile?.attributes,
+        realmRoles: this.keycloak.realmAccess?.roles ?? token?.realm_access?.roles ?? [],
+        resourceRoles,
+        issuer: token?.iss,
+        subject: token?.sub ?? this.keycloak.subject ?? profile?.id,
+        sessionState: token?.session_state,
+        authTime: token?.auth_time,
+        issuedAt: token?.iat,
+        expiresAt: token?.exp,
+        authorizedParty: token?.azp,
+        authenticationContextClassReference: token?.acr,
+        authenticationMethodsReference: typeof token?.amr === 'string' ? [token.amr] : undefined,
+        claims: token ? { ...token } : undefined,
       });
     }
   }

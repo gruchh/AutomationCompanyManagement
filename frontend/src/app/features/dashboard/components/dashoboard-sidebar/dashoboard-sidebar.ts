@@ -1,11 +1,12 @@
 import { AuthService } from './../../../../core/services/auth.service';
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideAngularModule,
   Worm,
   Menu,
   LogOut,
+  UserRound,
 } from 'lucide-angular';
 import { MENU_ITEMS } from '../../../../shared/config/menu.config';
 
@@ -18,6 +19,7 @@ import { MENU_ITEMS } from '../../../../shared/config/menu.config';
 export class DashboardSidebar {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  readonly user = this.auth.user;
   isMobileMenuOpen = false;
 
   toggleMobileMenu() {
@@ -33,4 +35,13 @@ export class DashboardSidebar {
   readonly Menu = Menu;
   readonly LogOut = LogOut;
   readonly Worm = Worm;
+  readonly UserRound = UserRound;
+
+  constructor() {
+    effect(() => {
+      if (this.auth.isLoggedIn() && !this.user()) {
+        void this.auth.loadUserProfile();
+      }
+    });
+  }
 }

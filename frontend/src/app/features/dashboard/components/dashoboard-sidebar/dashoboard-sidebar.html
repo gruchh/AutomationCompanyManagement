@@ -26,17 +26,24 @@
     }
   </nav>
   <div
-    class="mt-auto pt-6 border-t border-gray-700 flex items-center justify-center lg:justify-start gap-3"
+    class="mt-auto pt-6 border-t border-gray-700"
   >
-    <img
-      src="https://i.pravatar.cc/40"
-      alt="User Avatar"
-      class="w-9 h-9 rounded-full border border-gray-600"
-    />
-    <div class="hidden lg:flex flex-col">
-      <span class="text-sm font-semibold text-white">Lisa</span>
-      <span class="text-xs text-gray-400">UI/UX Designer</span>
-    </div>
+    <a
+      routerLink="/dashboard/profile"
+      routerLinkActive="bg-[#1e293b]"
+      class="flex items-center gap-3 px-3 py-2 rounded-lg transition hover:bg-[#1e293b] hover:text-white justify-center lg:justify-start"
+      aria-label="Otwórz profil użytkownika"
+    >
+      <div class="w-9 h-9 rounded-full border border-gray-600 bg-indigo-500/20 flex items-center justify-center flex-shrink-0">
+        <lucide-icon [img]="UserRound" class="w-5 h-5 text-indigo-300"></lucide-icon>
+      </div>
+      <div class="hidden lg:flex flex-col min-w-0">
+        <span class="text-sm font-semibold text-white truncate">{{ user()?.name || 'Użytkownik' }}</span>
+        <span class="text-xs text-gray-400 truncate">
+          {{ user()?.realmRoles?.[0] || user()?.username || 'Konto Keycloak' }}
+        </span>
+      </div>
+    </a>
   </div>
   <div class="mt-4 flex justify-center lg:justify-start">
     <a

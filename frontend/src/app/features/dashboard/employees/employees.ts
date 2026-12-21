@@ -1,8 +1,5 @@
 import { Component, HostListener, signal, computed, effect, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
-import Keycloak from 'keycloak-js';
-import { finalize } from 'rxjs/operators';
 import {
   LucideAngularModule,
   Upload,
@@ -29,7 +26,6 @@ import { EmployeeManagementApi, EmployeeReadDto } from './service/generated';
 })
 export class Employees implements OnInit {
   private readonly employeeApi = inject(EmployeeManagementApi);
-  readonly isAdmin = inject(Keycloak).hasRealmRole('ADMIN');
 
   readonly UploadIcon = Upload;
   readonly DownloadIcon = Download;
@@ -48,10 +44,6 @@ export class Employees implements OnInit {
   openMenuId = signal<number | null>(null);
   employees = signal<(EmployeeReadDto & { selected?: boolean })[]>([]);
   isLoading = signal<boolean>(true);
-  linkingEmployee = signal<EmployeeReadDto | null>(null);
-  keycloakUserId = signal('');
-  isLinkingAccount = signal(false);
-  linkAccountError = signal<string | null>(null);
 
   stats = computed(() => {
     const emps = this.employees();
@@ -182,56 +174,5 @@ export class Employees implements OnInit {
 
   addNewEmployee(): void {
     console.log('Add new employee');
-  }
-
-  openKeycloakLink(employee: EmployeeReadDto): void {
-    this.linkingEmployee.set(employee);
-    this.keycloakUserId.set('');
-    this.linkAccountError.set(null);
-    this.closeMenu();
-  }
-
-  closeKeycloakLink(): void {
-    if (!this.isLinkingAccount()) {
-      this.linkingEmployee.set(null);
-    }
-  }
-
-  updateKeycloakUserId(event: Event): void {
-    const input = event.target;
-    if (input instanceof HTMLInputElement) {
-      this.keycloakUserId.set(input.value);
-    }
-  }
-
-  saveKeycloakLink(): void {
-    const employeeId = this.linkingEmployee()?.id;
-    const keycloakUserId = this.keycloakUserId().trim();
-    if (employeeId === undefined || !keycloakUserId || this.isLinkingAccount()) {
-      return;
-    }
-
-    this.linkAccountError.set(null);
-    this.isLinkingAccount.set(true);
-    this.employeeApi
-      .linkKeycloakAccount({
-        id: employeeId,
-        keycloakAccountLinkDto: { keycloakUserId },
-      })
-      .pipe(finalize(() => this.isLinkingAccount.set(false)))
-      .subscribe({
-        next: () => {
-          this.closeKeycloakLink();
-          this.loadEmployees();
-        },
-        error: (error: unknown) => {
-          console.error('Error linking employee to Keycloak account:', error);
-          this.linkAccountError.set(
-            error instanceof HttpErrorResponse && error.status === 409
-              ? 'To konto Keycloak jest już powiązane z innym pracownikiem.'
-              : 'Nie udało się powiązać konta. Sprawdź identyfikator i uprawnienia administratora.',
-          );
-        },
-      });
   }
 }

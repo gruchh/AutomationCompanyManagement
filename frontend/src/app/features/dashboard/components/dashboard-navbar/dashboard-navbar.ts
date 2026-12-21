@@ -1,8 +1,8 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule, Search, Bell, Menu, LogOut, UserRound } from 'lucide-angular';
 import { AuthService } from '../../../../core/services/auth.service';
-import { MENU_ITEMS } from '../../../../shared/config/menu.config';
+import { getVisibleMenuItems } from '../../../../shared/config/menu.config';
 
 @Component({
   selector: 'app-dashboard-navbar',
@@ -15,7 +15,7 @@ export class DashboardNavbar {
 
   isMenuOpen = input.required<boolean>();
   isMenuOpenChange = output<boolean>();
-  readonly menuItems = MENU_ITEMS;
+  readonly menuItems = computed(() => getVisibleMenuItems(this.auth.user()));
 
   toggleMenu() {
     this.isMenuOpenChange.emit(!this.isMenuOpen());
